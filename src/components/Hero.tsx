@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment } from "react";
 import {
   motion,
   AnimatePresence,
@@ -8,38 +8,50 @@ import {
   useTransform,
 } from "framer-motion";
 import { Play, Compass, ArrowRight } from "lucide-react";
-import LazyLoad from "react-lazyload";
+import Image from "next/image";
 
 const HERO_SLIDES = [
   {
     image:
       "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&q=80&w=1920",
-    title:
-      'UNFOLD THE <br /><span class="text-[#2DD4BF] text-glow-teal italic font-light">PHANTOM</span> TRAIL',
+    title: [
+      { text: "UNFOLD THE " },
+      { text: "PHANTOM", accent: true, breakBefore: true },
+      { text: "TRAIL" },
+    ],
     description:
       "Curated expeditions through Kenya's secret corridors. Where luxury meets the raw, untamed heartbeat of the wild.",
   },
   {
     image:
       "https://images.unsplash.com/photo-1493246507139-91e8bef99c02?auto=format&fit=crop&q=80&w=1920",
-    title:
-      'ASCEND THE <br /><span class="text-[#F59E0B] text-glow-amber italic font-light">HIDDEN</span> PEAKS',
+    title: [
+      { text: "ASCEND THE " },
+      { text: "HIDDEN", accent: true, breakBefore: true },
+      { text: "PEAKS" },
+    ],
     description:
       "High-altitude moorlands draped in mist. Discover the silent giants of the Aberdares and beyond.",
   },
   {
     image:
       "https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&q=80&w=1920",
-    title:
-      'WITNESS THE <br /><span class="text-[#2DD4BF] text-glow-teal italic font-light">MIDNIGHT</span> HUNT',
+    title: [
+      { text: "WITNESS THE " },
+      { text: "MIDNIGHT", accent: true, breakBefore: true },
+      { text: "HUNT" },
+    ],
     description:
       "The Mara transformed by silver moonlight. A theater of shadows where ancient laws still rule the night.",
   },
   {
     image:
       "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&q=80&w=1920",
-    title:
-      'TRACING THE <br /><span class="text-[#F59E0B] text-glow-amber italic font-light">SILENT</span> WATERS',
+    title: [
+      { text: "TRACING THE " },
+      { text: "SILENT", accent: true, breakBefore: true },
+      { text: "WATERS" },
+    ],
     description:
       "Untouched falls and secret rivers. Follow the flow to the heart of Kenya's most pristine sanctuaries.",
   },
@@ -58,6 +70,8 @@ const Hero = () => {
     return () => clearInterval(timer);
   }, []);
 
+  const slide = HERO_SLIDES[currentSlide];
+
   return (
     <section
       id="home"
@@ -75,13 +89,13 @@ const Hero = () => {
             className="absolute inset-0"
             style={{ y: y1 }}
           >
-            <LazyLoad height="100%" offset={300} once>
-              <img
-                src={HERO_SLIDES[currentSlide].image}
-                alt="Kenyan Adventure"
-                className="w-full h-full object-cover"
-              />
-            </LazyLoad>
+            <Image
+              src={slide.image}
+              alt="Kenyan Adventure"
+              fill
+              priority
+              className="object-cover"
+            />
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-b from-[#05070A]/80 via-[#05070A]/40 to-[#05070A] z-10" />
@@ -126,13 +140,25 @@ const Hero = () => {
           >
             <h1
               className="text-5xl md:text-8xl lg:text-9xl font-display font-normal mb-6 text-white leading-[0.85] tracking-tighter"
-              dangerouslySetInnerHTML={{
-                __html: HERO_SLIDES[currentSlide].title,
-              }}
-            />
+            >
+              {slide.title.map((part, index) => (
+                <Fragment key={index}>
+                  {part.breakBefore && index > 0 && <br />}
+                  <span
+                    className={
+                      part.accent
+                        ? "text-[#2DD4BF] text-glow-teal italic font-light"
+                        : undefined
+                    }
+                  >
+                    {part.text}
+                  </span>
+                </Fragment>
+              ))}
+            </h1>
 
             <p className="text-base md:text-xl text-slate-300/80 mb-12 max-w-2xl mx-auto leading-relaxed font-sans font-light">
-              {HERO_SLIDES[currentSlide].description}
+              {slide.description}
             </p>
           </motion.div>
         </AnimatePresence>
