@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { LoadingProvider } from "@/context/LoadingContext";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://phantomtrails.com"),
   title: "Phantom Trails",
   description:
     "Curated expeditions through Kenya's secret corridors. Where luxury meets the raw, untamed heartbeat of the wild.",
