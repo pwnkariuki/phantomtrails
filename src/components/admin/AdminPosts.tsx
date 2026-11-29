@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { POSTS, PostSection } from "@/data/posts";
+import { useEffect, useState } from "react";
+import { POSTS, Post, PostSection } from "@/data/posts";
 import { 
   Table, 
   TableBody, 
@@ -50,7 +50,24 @@ const AdminPosts = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+  const [posts, setPosts] = useState<Post[]>(POSTS);
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const response = await fetch("/api/posts");
+        if (response.ok) {
+          const data: Post[] = await response.json();
+          setPosts(data);
+        }
+      } catch {
+        // Keep the bundled fallback posts when the API is unreachable.
+      }
+    };
+
+    fetchPosts();
+  }, []);
+
   // Form State
   const [formData, setFormData] = useState({
     title: "",
@@ -60,7 +77,7 @@ const AdminPosts = () => {
     sections: [] as PostSection[]
   });
 
-  const filteredPosts = POSTS.filter(post => 
+  const filteredPosts = posts.filter(post => 
     post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     post.tag.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -75,11 +92,18 @@ const AdminPosts = () => {
     });
   };
 
-  const handleDelete = (title: string) => {
-    toast.error(`Post "${title}" deletion simulated`);
+  const handleDelete = async (id: string, title: string) => {
+    const response = await fetch("/api/posts/" + id, { method: "DELETE" });
+
+    if (response.ok) {
+      setPosts((current) => current.filter((post) => post.id !== id));
+      toast.success("Post " + title + " deleted");
+    } else {
+      toast.error("Failed to delete post");
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.title || !formData.coverImage) {
@@ -90,16 +114,32 @@ const AdminPosts = () => {
     }
 
     setIsSubmitting(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
+
+    const response = await fetch("/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: formData.title,
+        tag: formData.tag,
+        author: formData.author,
+        coverImage: formData.coverImage,
+        sections: formData.sections,
+      }),
+    });
+
+    if (response.ok) {
+      const createdPost: Post = await response.json();
+      setPosts((current) => [createdPost, ...current]);
       setIsOpen(false);
       resetForm();
       toast.success("New journal post published successfully!", {
         description: "Your story is now live on the trails.",
       });
-    }, 1500);
+    } else {
+      toast.error("Failed to publish post");
+    }
+
+    setIsSubmitting(false);
   };
 
   return (
@@ -311,7 +351,7 @@ const AdminPosts = () => {
                       <div className="h-px bg-white/5 my-1" />
                       <DropdownMenuItem 
                         className="gap-2 focus:bg-red-400/10 text-red-400 cursor-pointer"
-                        onClick={() => handleDelete(post.title)}
+                        onClick={() => handleDelete(post.id, post.title)}
                       >
                         <Trash2 className="h-3.5 w-3.5" /> Delete Post
                       </DropdownMenuItem>
