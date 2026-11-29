@@ -42,7 +42,6 @@ export default function AdminLayout({
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // Close sidebar on route change on mobile
   useEffect(() => {
     if (isMobile) {
       setIsSidebarOpen(false);
@@ -58,21 +57,28 @@ export default function AdminLayout({
     { label: "Settings", icon: Settings, path: "/admin/settings" },
   ];
 
-  // Skip admin layout for login page
+  const isAuthenticated =
+    typeof window !== "undefined" &&
+    (localStorage.getItem("adminAuth") === "true" ||
+      document.cookie.includes("admin_session=valid"));
+
+  useEffect(() => {
+    if (pathname !== "/admin/login" && !isAuthenticated) {
+      router.push("/admin/login");
+    }
+  }, [pathname, isAuthenticated, router]);
+
   if (pathname === "/admin/login") {
     return <>{children}</>;
   }
 
-  // Check authentication
-  const isAuthenticated =
-    typeof window !== "undefined" &&
-    localStorage.getItem("adminAuth") === "true";
-  if (!isAuthenticated && pathname !== "/admin/login") {
-    // Will redirect via login page logic
+  if (!isAuthenticated) {
+    return null;
   }
 
   const handleLogout = () => {
     localStorage.removeItem("adminAuth");
+    document.cookie = "admin_session=; path=/; max-age=0; samesite=lax";
     toast.success("Logged out successfully");
     router.push("/admin/login");
   };

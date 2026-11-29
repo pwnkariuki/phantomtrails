@@ -22,6 +22,7 @@ export default function AdminLoginPage() {
     setTimeout(() => {
       if (username === "admin" && password === "phantom") {
         localStorage.setItem("adminAuth", "true");
+        document.cookie = "admin_session=valid; path=/; max-age=604800; samesite=lax";
         toast.success("Welcome back, Brian");
         router.push("/admin/dashboard");
       } else {
@@ -82,7 +83,7 @@ export default function AdminLoginPage() {
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
               <Input
                 type="password"
-                placeholder="••••••••"
+                placeholder="admin"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="bg-white/5 border-white/10 text-slate-200 h-14 pl-12 focus:border-[#2DD4BF]/30 transition-all rounded-2xl"
