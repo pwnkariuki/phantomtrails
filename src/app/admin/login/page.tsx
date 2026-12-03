@@ -15,21 +15,29 @@ export default function AdminLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    setTimeout(() => {
-      if (username === "admin" && password === "phantom") {
-        localStorage.setItem("adminAuth", "true");
-        document.cookie = "admin_session=valid; path=/; max-age=604800; samesite=lax";
-        toast.success("Welcome back, Brian");
-        router.push("/admin/dashboard");
-      } else {
-        toast.error("Invalid credentials. Try admin / phantom");
-        setIsLoading(false);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "Invalid credentials");
       }
-    }, 1500);
+
+      toast.success("Welcome back");
+      router.push("/admin/dashboard");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Invalid credentials");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -106,13 +114,9 @@ export default function AdminLoginPage() {
           </Button>
 
           <div className="text-center">
-            <button
-              type="button"
-              onClick={() => toast.info("Hint: admin / phantom")}
-              className="text-[10px] text-slate-600 uppercase tracking-widest font-bold hover:text-[#2DD4BF] transition-colors"
-            >
-              Forgot Password?
-            </button>
+            <p className="text-[10px] text-slate-600 uppercase tracking-widest font-bold">
+              Contact the site administrator to reset access
+            </p>
           </div>
         </form>
       </motion.div>

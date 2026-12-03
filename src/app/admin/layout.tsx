@@ -57,30 +57,15 @@ export default function AdminLayout({
     { label: "Settings", icon: Settings, path: "/admin/settings" },
   ];
 
-  const isAuthenticated =
-    typeof window !== "undefined" &&
-    (localStorage.getItem("adminAuth") === "true" ||
-      document.cookie.includes("admin_session=valid"));
-
-  useEffect(() => {
-    if (pathname !== "/admin/login" && !isAuthenticated) {
-      router.push("/admin/login");
-    }
-  }, [pathname, isAuthenticated, router]);
-
   if (pathname === "/admin/login") {
     return <>{children}</>;
   }
 
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  const handleLogout = () => {
-    localStorage.removeItem("adminAuth");
-    document.cookie = "admin_session=; path=/; max-age=0; samesite=lax";
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
     toast.success("Logged out successfully");
     router.push("/admin/login");
+    router.refresh();
   };
 
   const currentLabel =

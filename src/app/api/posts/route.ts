@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, slugify } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 import type { Post } from "@/data/posts";
 
 export async function GET() {
@@ -7,6 +8,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   const body = (await request.json()) as Record<string, unknown>;
 
   const title = typeof body.title === "string" ? body.title : "";

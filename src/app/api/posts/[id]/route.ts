@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 import type { Post } from "@/data/posts";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -16,6 +17,9 @@ export async function GET(_request: Request, { params }: RouteContext) {
 }
 
 export async function PUT(request: Request, { params }: RouteContext) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   const { id } = await params;
   const index = db.posts.findIndex((p) => p.id === id);
 
@@ -38,7 +42,10 @@ export async function PUT(request: Request, { params }: RouteContext) {
   return NextResponse.json(updated);
 }
 
-export async function DELETE(_request: Request, { params }: RouteContext) {
+export async function DELETE(request: Request, { params }: RouteContext) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   const { id } = await params;
   const index = db.posts.findIndex((p) => p.id === id);
 
