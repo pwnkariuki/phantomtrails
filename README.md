@@ -18,7 +18,7 @@ Curated expeditions through Kenya's secret corridors. Where luxury meets the raw
 - `npm run start` � start the production server
 - `npm run lint` � run ESLint
 - `cd backend && go run .` � start the Go backend
-- `docker compose up --build` � build and run the Go backend in Docker
+- `docker compose up --build` � build and run PostgreSQL + the Go backend in Docker
 
 ## Structure
 
