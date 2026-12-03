@@ -3,25 +3,18 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log"
+	"os"
 	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 )
 
 type apiError struct {
 	Error string `json:"error"`
 }
-
-var (
-	loginAttempts   = map[string]struct {
-		count  int
-		reset  time.Time
-	}{}
-	loginAttemptsMu sync.Mutex
-)
 
 func writeJSON(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -57,7 +50,50 @@ func slugify(value string) string {
 	return strings.Trim(value, "-")
 }
 
+func clientKey(r *http.Request) string {
+	value := r.Header.Get("X-Forwarded-For")
+	if value == "" {
+		return r.RemoteAddr
+	}
+	return strings.TrimSpace(strings.Split(value, ",")[0])
+}
+
+func requireCloudflareAccess(r *http.Request) bool {
+	if os.Getenv("REQUIRE_CF_ACCESS") != "true" {
+		return true
+	}
+	return r.Header.Get("CF-Access-Authenticated-User-Email") != ""
+}
+
+func validOrigin(r *http.Request) bool {
+	origin := r.Header.Get("Origin")
+	if origin == "" {
+		return true
+	}
+	allowed := os.Getenv("ALLOWED_ORIGINS")
+	if allowed == "" {
+		allowed = os.Getenv("FRONTEND_ORIGIN")
+	}
+	if allowed == "" {
+		return true
+	}
+	for _, candidate := range strings.Split(allowed, ",") {
+		if strings.TrimSpace(candidate) == origin {
+			return true
+		}
+	}
+	return false
+}
+
 func requireAdmin(w http.ResponseWriter, r *http.Request) bool {
+	if !validOrigin(r) {
+		writeJSON(w, http.StatusForbidden, apiError{Error: "Invalid origin"})
+		return false
+	}
+	if !requireCloudflareAccess(r) {
+		writeJSON(w, http.StatusUnauthorized, apiError{Error: "Unauthorized"})
+		return false
+	}
 	cookie, err := r.Cookie("admin_session")
 	if err != nil {
 		writeJSON(w, http.StatusUnauthorized, apiError{Error: "Unauthorized"})
@@ -70,25 +106,26 @@ func requireAdmin(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
-func checkLoginRateLimit(key string) bool {
-	now := time.Now()
-	loginAttemptsMu.Lock()
-	defer loginAttemptsMu.Unlock()
-
-	entry, exists := loginAttempts[key]
-	if !exists || now.After(entry.reset) {
-		loginAttempts[key] = struct {
-			count int
-			reset time.Time
-		}{count: 1, reset: now.Add(15 * time.Minute)}
-		return true
+func auditLog(event string, username string, r *http.Request, details string) {
+	entry := map[string]any{
+		"time":     time.Now().UTC().Format(time.RFC3339),
+		"event":    event,
+		"username": username,
+		"ip":      clientKey(r),
+		"details":  details,
 	}
-	if entry.count >= 5 {
-		return false
+	raw, _ := json.Marshal(entry)
+	log.Printf("AUDIT %s", string(raw))
+	logFile := os.Getenv("AUDIT_LOG_FILE")
+	if logFile == "" {
+		logFile = "audit.log"
 	}
-	entry.count++
-	loginAttempts[key] = entry
-	return true
+	file, err := os.OpenFile(logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
+	if err != nil {
+		return
+	}
+	defer file.Close()
+	_, _ = file.Write(append(raw, '\n'))
 }
 
 func handleHealth(w http.ResponseWriter, r *http.Request) {
@@ -100,14 +137,19 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
 		return
 	}
-
-	clientKey := r.Header.Get("X-Forwarded-For")
-	if clientKey == "" {
-		clientKey = r.RemoteAddr
-	} else {
-		clientKey = strings.Split(clientKey, ",")[0]
+	if !validOrigin(r) {
+		writeJSON(w, http.StatusForbidden, apiError{Error: "Invalid origin"})
+		return
 	}
-	if !checkLoginRateLimit(strings.TrimSpace(clientKey)) {
+	if !requireCloudflareAccess(r) {
+		writeJSON(w, http.StatusUnauthorized, apiError{Error: "Unauthorized"})
+		return
+	}
+
+	key := clientKey(r)
+	allowed, retryAfter := checkLoginRateLimit(key)
+	if !allowed {
+		auditLog("login_rate_limited", "", r, fmt.Sprintf("retry_after=%s", retryAfter))
 		writeJSON(w, http.StatusTooManyRequests, apiError{Error: "Too many login attempts. Try again later."})
 		return
 	}
@@ -120,17 +162,31 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	username := stringField(body, "username", "")
 	password := stringField(body, "password", "")
-	if username != adminUsername() || password != adminPassword() {
+	code := stringField(body, "code", "")
+	if username != adminUsername() || !verifyPassword(password) {
+		recordLoginFailure(key)
+		auditLog("login_failed", username, r, "invalid_password")
+		writeJSON(w, http.StatusUnauthorized, apiError{Error: "Invalid credentials"})
+		return
+	}
+	if totpSecret() != "" && code == "" {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "TOTP code required", "requiresMfa": true})
+		return
+	}
+	if !verifyTOTP(code) {
+		recordLoginFailure(key)
+		auditLog("login_failed", username, r, "invalid_totp")
 		writeJSON(w, http.StatusUnauthorized, apiError{Error: "Invalid credentials"})
 		return
 	}
 
+	resetLoginAttempts(key)
 	token, err := createSessionToken(username)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, apiError{Error: "Could not create session"})
 		return
 	}
-
+	auditLog("login_success", username, r, "")
 	http.SetCookie(w, sessionCookie(token))
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
@@ -140,6 +196,10 @@ func handleLogout(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
 		return
 	}
+	if cookie, err := r.Cookie("admin_session"); err == nil {
+		revokeSession(cookie.Value)
+	}
+	auditLog("logout", adminUsername(), r, "")
 	http.SetCookie(w, clearSessionCookie())
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
@@ -220,6 +280,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		created := store.CreatePost(post)
+		auditLog("post_created", adminUsername(), r, created.ID)
 		writeJSON(w, http.StatusCreated, created)
 	default:
 		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
@@ -287,6 +348,7 @@ func handlePostByID(w http.ResponseWriter, r *http.Request) {
 			updated.Excerpt = value
 		}
 		result, _ := store.UpdatePost(id, updated)
+		auditLog("post_updated", adminUsername(), r, id)
 		writeJSON(w, http.StatusOK, result)
 	case http.MethodDelete:
 		if !requireAdmin(w, r) {
@@ -297,6 +359,7 @@ func handlePostByID(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusNotFound, apiError{Error: "Post not found"})
 			return
 		}
+		auditLog("post_deleted", adminUsername(), r, id)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "post": removed})
 	default:
 		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
@@ -343,6 +406,7 @@ func handleDestinations(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		created := store.CreateDestination(destination)
+		auditLog("destination_created", adminUsername(), r, fmt.Sprintf("%d", created.ID))
 		writeJSON(w, http.StatusCreated, created)
 	default:
 		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
@@ -411,6 +475,7 @@ func handleDestinationByID(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		result, _ := store.UpdateDestination(id, updated)
+		auditLog("destination_updated", adminUsername(), r, fmt.Sprintf("%d", id))
 		writeJSON(w, http.StatusOK, result)
 	case http.MethodDelete:
 		if !requireAdmin(w, r) {
@@ -421,6 +486,7 @@ func handleDestinationByID(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusNotFound, apiError{Error: "Destination not found"})
 			return
 		}
+		auditLog("destination_deleted", adminUsername(), r, fmt.Sprintf("%d", id))
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "destination": removed})
 	default:
 		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})

@@ -12,6 +12,8 @@ import { toast } from "sonner";
 export default function AdminLoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [requiresMfa, setRequiresMfa] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
@@ -23,11 +25,15 @@ export default function AdminLoginPage() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password, code }),
       });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
+        if (data.requiresMfa) {
+          setRequiresMfa(true);
+          throw new Error("Enter your authenticator code to continue");
+        }
         throw new Error(typeof data.error === "string" ? data.error : "Invalid credentials");
       }
 
@@ -99,6 +105,23 @@ export default function AdminLoginPage() {
               />
             </div>
           </div>
+
+          {requiresMfa && (
+            <div className="space-y-2">
+              <Label className="text-slate-400 text-[10px] font-bold uppercase tracking-widest ml-1">
+                Authenticator Code
+              </Label>
+              <Input
+                type="text"
+                inputMode="numeric"
+                placeholder="123456"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                className="bg-white/5 border-white/10 text-slate-200 h-14 pl-4 focus:border-[#2DD4BF]/30 transition-all rounded-2xl"
+                required
+              />
+            </div>
+          )}
 
           <Button
             disabled={isLoading}

@@ -7,7 +7,7 @@ import (
 )
 
 func main() {
-	loadSeed()
+	loadData()
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", handleHealth)
 	mux.HandleFunc("POST /api/auth/login", handleLogin)

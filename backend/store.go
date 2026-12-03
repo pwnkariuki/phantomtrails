@@ -3,6 +3,9 @@ package main
 import (
 	_ "embed"
 	"encoding/json"
+	"log"
+	"os"
+	"path/filepath"
 	"sync"
 )
 
@@ -58,6 +61,33 @@ var store = &Store{
 	destinations: []Destination{},
 }
 
+func dataFile() string {
+	if value := os.Getenv("DATA_FILE"); value != "" {
+		return value
+	}
+	return "data.json"
+}
+
+func (s *Store) persistLocked() {
+	data := struct {
+		Posts        []Post        `json:"posts"`
+		Destinations []Destination `json:"destinations"`
+	}{
+		Posts:        s.posts,
+		Destinations: s.destinations,
+	}
+	raw, err := json.MarshalIndent(data, "", "  ")
+	if err != nil {
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(dataFile()), 0755); err != nil {
+		log.Printf("persist mkdir error: %v", err)
+	}
+	if err := os.WriteFile(dataFile(), raw, 0600); err != nil {
+		log.Printf("persist write error: %v", err)
+	}
+}
+
 func (s *Store) ListPosts() []Post {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -70,6 +100,7 @@ func (s *Store) CreatePost(post Post) Post {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.posts = append(s.posts, post)
+	s.persistLocked()
 	return post
 }
 
@@ -90,6 +121,7 @@ func (s *Store) UpdatePost(id string, updated Post) (Post, bool) {
 	for index, post := range s.posts {
 		if post.ID == id {
 			s.posts[index] = updated
+			s.persistLocked()
 			return updated, true
 		}
 	}
@@ -102,6 +134,7 @@ func (s *Store) DeletePost(id string) (Post, bool) {
 	for index, post := range s.posts {
 		if post.ID == id {
 			s.posts = append(s.posts[:index], s.posts[index+1:]...)
+			s.persistLocked()
 			return post, true
 		}
 	}
@@ -120,6 +153,7 @@ func (s *Store) CreateDestination(destination Destination) Destination {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.destinations = append(s.destinations, destination)
+	s.persistLocked()
 	return destination
 }
 
@@ -140,6 +174,7 @@ func (s *Store) UpdateDestination(id int64, updated Destination) (Destination, b
 	for index, destination := range s.destinations {
 		if destination.ID == id {
 			s.destinations[index] = updated
+			s.persistLocked()
 			return updated, true
 		}
 	}
@@ -152,26 +187,47 @@ func (s *Store) DeleteDestination(id int64) (Destination, bool) {
 	for index, destination := range s.destinations {
 		if destination.ID == id {
 			s.destinations = append(s.destinations[:index], s.destinations[index+1:]...)
+			s.persistLocked()
 			return destination, true
 		}
 	}
 	return Destination{}, false
 }
 
-func loadSeed() {
+func loadData() {
+	file := dataFile()
+	if raw, err := os.ReadFile(file); err == nil {
+		var data struct {
+			Posts        []Post        `json:"posts"`
+			Destinations []Destination `json:"destinations"`
+		}
+		if err := json.Unmarshal(raw, &data); err == nil {
+			store.mu.Lock()
+			if len(data.Posts) > 0 {
+				store.posts = data.Posts
+			}
+			if len(data.Destinations) > 0 {
+				store.destinations = data.Destinations
+			}
+			store.persistLocked()
+			store.mu.Unlock()
+			return
+		}
+	}
+
 	var seed struct {
 		Posts        []Post        `json:"posts"`
 		Destinations []Destination `json:"destinations"`
 	}
-	if err := json.Unmarshal(seedData, &seed); err != nil {
-		return
-	}
-	store.mu.Lock()
-	defer store.mu.Unlock()
-	if len(seed.Posts) > 0 {
-		store.posts = seed.Posts
-	}
-	if len(seed.Destinations) > 0 {
-		store.destinations = seed.Destinations
+	if err := json.Unmarshal(seedData, &seed); err == nil {
+		store.mu.Lock()
+		if len(seed.Posts) > 0 {
+			store.posts = seed.Posts
+		}
+		if len(seed.Destinations) > 0 {
+			store.destinations = seed.Destinations
+		}
+		store.persistLocked()
+		store.mu.Unlock()
 	}
 }

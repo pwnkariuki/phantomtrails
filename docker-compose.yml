@@ -6,4 +6,11 @@ services:
     environment:
       PORT: "8080"
       COOKIE_SECURE: "false"
+      DATA_FILE: "/app/data/store.json"
+      AUDIT_LOG_FILE: "/app/data/audit.log"
+    volumes:
+      - backend-data:/app/data
     restart: unless-stopped
+
+volumes:
+  backend-data:
