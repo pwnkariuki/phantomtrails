@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DESTINATIONS } from "@/components/Destinations";
+import { DESTINATIONS } from "@/data/destinations";
 import { useEffect } from "react";
-import LazyLoad from "react-lazyload";
+import LazyLoad from "@/components/lazy-load";
 
 export default function TrailDetailPage() {
   const params = useParams();

@@ -5,7 +5,7 @@ import { Calendar, Clock, ArrowRight, Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { POSTS } from "@/data/posts";
-import LazyLoad from "react-lazyload";
+import LazyLoad from "@/components/lazy-load";
 
 const Journal = () => {
   return (

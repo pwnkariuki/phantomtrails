@@ -9,24 +9,24 @@ Curated expeditions through Kenya's secret corridors. Where luxury meets the raw
 - Framer Motion for animation
 - Sonner for toasts
 - lucide-react for icons
-- react-lazyload for image lazy loading
+- Native browser lazy loading via `src/components/lazy-load.tsx`
 
 ## Commands
 
-- `npm run dev` — start the development server
-- `npm run build` — production build
-- `npm run start` — start the production server
-- `npm run lint` — run ESLint
+- `npm run dev` ï¿½ start the development server
+- `npm run build` ï¿½ production build
+- `npm run start` ï¿½ start the production server
+- `npm run lint` ï¿½ run ESLint
 
 ## Structure
 
-- `src/app/(public)` — public marketing/content routes
-- `src/app/admin` — internal admin console
-- `src/app/api` — API route handlers
-- `src/components` — public + admin components, shadcn/ui primitives
-- `src/context` — app contexts
-- `src/data` — static content data
-- `src/lib` — shared utilities and data store
+- `src/app/(public)` ï¿½ public marketing/content routes
+- `src/app/admin` ï¿½ internal admin console
+- `src/app/api` ï¿½ API route handlers
+- `src/components` ï¿½ public + admin components, shadcn/ui primitives
+- `src/context` ï¿½ app contexts
+- `src/data` ï¿½ static content data
+- `src/lib` ï¿½ shared utilities and data store
 
 ## Admin
 

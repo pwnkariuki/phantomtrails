@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Instagram, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import LazyLoad from "react-lazyload";
+import LazyLoad from "@/components/lazy-load";
 
 const About = () => {
   return (

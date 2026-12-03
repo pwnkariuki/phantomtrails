@@ -17,7 +17,7 @@ import {
 import { POSTS } from "@/data/posts";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import LazyLoad from "react-lazyload";
+import LazyLoad from "@/components/lazy-load";
 
 export default function JournalPostPage() {
   const params = useParams();

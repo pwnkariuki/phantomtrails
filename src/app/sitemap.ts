@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { POSTS } from "@/data/posts";
-import { DESTINATIONS } from "@/components/Destinations";
+import { DESTINATIONS } from "@/data/destinations";
 
 const baseUrl = "https://phantomtrails.com";
 

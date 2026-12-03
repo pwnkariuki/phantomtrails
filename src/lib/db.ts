@@ -1,5 +1,5 @@
 import { POSTS } from "@/data/posts";
-import { DESTINATIONS } from "@/components/Destinations";
+import { DESTINATIONS } from "@/data/destinations";
 
 export const db = {
   posts: [...POSTS],

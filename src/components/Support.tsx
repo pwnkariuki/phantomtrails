@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Heart, CreditCard, ShieldCheck, ArrowRight, Smartphone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import LazyLoad from "react-lazyload";
+import LazyLoad from "@/components/lazy-load";
 
 const Support = () => {
   return (

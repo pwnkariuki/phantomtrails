@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DESTINATIONS } from "@/components/Destinations";
+import { DESTINATIONS } from "@/data/destinations";
 import { 
   Table, 
   TableBody, 

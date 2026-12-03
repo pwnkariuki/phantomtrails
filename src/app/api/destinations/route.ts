@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import type { Destination } from "@/components/Destinations";
+import type { Destination } from "@/data/destinations";
 
 export async function GET() {
   return NextResponse.json(db.destinations);

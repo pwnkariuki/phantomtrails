@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import LazyLoad from "react-lazyload";
+import LazyLoad from "@/components/lazy-load";
 
 const IMAGES = [
   "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&q=80&w=800",
