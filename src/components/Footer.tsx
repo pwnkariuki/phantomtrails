@@ -15,8 +15,8 @@ const Footer = () => {
               </span>
             </Link>
             <p className="text-slate-500 text-base mb-10 max-w-sm leading-relaxed">
-              Uncovering Kenya&apos;s hidden gems through the lens of mystery
-              and adventure. Follow the trail, leave only shadows.
+              Thoughtful journeys through Kenya's quieter, wilder places.
+              Follow the trail, leave only footprints.
             </p>
             <div className="flex gap-4">
               {[Instagram, Twitter, Youtube, Facebook].map((Icon, i) => (
@@ -73,13 +73,12 @@ const Footer = () => {
               Newsletter
             </h4>
             <p className="text-[13px] text-slate-600 mb-8 italic leading-relaxed">
-              Join the Phantom trail updates for exclusive spots and secret
-              reels.
+              Join for trail updates, new stories, and quiet invitations to upcoming journeys.
             </p>
             <div className="relative group">
               <input
                 type="email"
-                placeholder="shadow@trail.com"
+                placeholder="you@trail.com"
                 className="w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl py-4 px-6 focus:border-[#2DD4BF]/50 outline-none transition-all text-white text-sm placeholder:text-slate-700"
               />
               <button className="absolute right-2 top-2 bottom-2 bg-[#2DD4BF] text-[#05070A] text-[11px] font-bold uppercase tracking-widest px-6 rounded-xl hover:bg-[#2DD4BF]/90 transition-all cursor-pointer">
@@ -91,7 +90,7 @@ const Footer = () => {
 
         <div className="pt-12 border-t border-white/[0.05] flex flex-col md:flex-row justify-between items-center gap-8">
           <p className="text-slate-600 text-[12px] font-medium">
-            &copy; 2024 Phantom Trails Kenya. Run by Brian.
+            &copy; 2024 Phantom Trails Kenya. Curated by Brian.
           </p>
           <div className="flex gap-10 text-[12px] text-slate-600 font-normal">
             <Link

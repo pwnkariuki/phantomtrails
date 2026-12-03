@@ -32,7 +32,7 @@ const Privacy = () => {
                 This Privacy Policy document contains types of information that is collected and recorded by Phantom Trails and how we use it.
               </p>
               <p>
-                If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us at shadow@trail.com.
+                If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us at brian@phantomtrails.com.
               </p>
             </div>
           </section>

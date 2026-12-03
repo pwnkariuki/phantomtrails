@@ -97,11 +97,11 @@ const BrianStory = () => {
               <div className="space-y-6">
                 <div className="flex items-center gap-4">
                   <div className="text-3xl font-display font-bold text-[#2DD4BF]">15+</div>
-                  <div className="text-[10px] text-slate-400 uppercase tracking-widest leading-tight">Years in the <br /> Shadow</div>
+                  <div className="text-[10px] text-slate-400 uppercase tracking-widest leading-tight">Years on the <br /> Trail</div>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-3xl font-display font-bold text-[#F59E0B]">400+</div>
-                  <div className="text-[10px] text-slate-400 uppercase tracking-widest leading-tight">Hidden Trails <br /> Uncovered</div>
+                  <div className="text-[10px] text-slate-400 uppercase tracking-widest leading-tight">Routes <br /> Scouted</div>
                 </div>
               </div>
             </div>
@@ -125,7 +125,7 @@ const BrianStory = () => {
               </div>
               <h3 className="text-2xl font-display font-bold text-white mb-4 uppercase tracking-tighter">The Philosophy</h3>
               <p className="text-slate-400 font-light">
-                We don&apos;t do mass tourism. Every trip is hand-crafted based on the seasons, the movement of the animals, and the energy of the land.
+                We don&apos;t run mass tours. Every journey is shaped by season, wildlife movement, and the energy of the land.
               </p>
             </motion.div>
 
@@ -171,7 +171,7 @@ const BrianStory = () => {
            <h2 className="text-4xl md:text-6xl font-display font-bold text-white uppercase mb-12">Ready to follow <span className="text-[#2DD4BF] italic font-light">The Trail?</span></h2>
            <Link href="/#contact">
              <Button size="lg" className="h-16 px-12 rounded-full bg-[#2DD4BF] text-[#05070A] font-bold text-lg hover:scale-105 transition-transform">
-               Book Your Expedition
+               Start Planning
              </Button>
            </Link>
         </div>

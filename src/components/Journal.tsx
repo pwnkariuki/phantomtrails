@@ -31,7 +31,7 @@ const Journal = () => {
               Phantom <span className="text-[#F59E0B] italic">Journal</span>
             </h2>
             <p className="text-slate-400 text-lg mt-6 font-light leading-relaxed">
-              Dispatches from the deep wild. Behind-the-scenes stories of the trails that change us forever.
+              Field notes and stories from Kenya's less-traveled places.
             </p>
           </div>
           <Link href="/#journal">

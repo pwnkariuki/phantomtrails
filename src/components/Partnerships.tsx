@@ -73,12 +73,12 @@ const Partnerships = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <span className="text-[#2DD4BF] text-[10px] uppercase tracking-[0.5em] font-display font-bold mb-4 block">Our Network</span>
+            <span className="text-[#2DD4BF] text-[10px] uppercase tracking-[0.5em] font-display font-bold mb-4 block">Our Standards</span>
             <h2 className="text-4xl md:text-6xl lg:text-7xl font-display font-normal text-white mb-6 tracking-tight uppercase">
-              Global <span className="text-[#2DD4BF] italic">Alliances</span>
+              Inspired <span className="text-[#2DD4BF] italic">By</span>
             </h2>
             <p className="text-slate-400 max-w-2xl mx-auto text-base leading-relaxed font-light">
-              Collaborating with the world&apos;s most prestigious organizations to preserve and showcase the raw beauty of the Kenyan frontier.
+              Brands and organizations whose standards we admire—and the partners who help us protect Kenya's wild places.
             </p>
           </motion.div>
         </div>
@@ -141,10 +141,10 @@ const Partnerships = () => {
                   <span className="text-white/60 text-xs font-display font-bold uppercase tracking-widest">Partnership Program</span>
                 </div>
                 <h3 className="text-3xl md:text-5xl lg:text-6xl font-display font-normal text-white mb-6 uppercase leading-tight">
-                  Design the <span className="text-[#2DD4BF] italic">Future</span> of Exploration
+                  Build the <span className="text-[#2DD4BF] italic">Future</span> of Exploration
                 </h3>
                 <p className="text-slate-400 text-lg mb-10 font-light leading-relaxed">
-                  Join us in redefining luxury adventure. We&apos;re looking for brands that value heritage, innovation, and the raw spirit of Kenya.
+                  We&apos;re looking for partners who value heritage, conservation, and the raw spirit of Kenya.
                 </p>
                 
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-8 opacity-60">

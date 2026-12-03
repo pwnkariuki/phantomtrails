@@ -22,7 +22,7 @@ const Gallery = () => {
           <h2 className="text-4xl md:text-6xl lg:text-7xl font-display font-extrabold tracking-tighter mb-4 text-white uppercase">
             Visual <span className="text-[#2DD4BF] italic font-light">Stories</span>
           </h2>
-          <p className="text-slate-500 text-base">Captured through the lens of a phantom traveler.</p>
+          <p className="text-slate-500 text-base">Moments from the trail, captured away from the crowds.</p>
         </div>
 
         <div className="columns-1 sm:columns-2 lg:columns-4 gap-6 space-y-6">

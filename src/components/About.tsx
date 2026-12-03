@@ -45,18 +45,18 @@ const About = () => {
             transition={{ duration: 1, delay: 0.2 }}
             className="lg:w-1/2"
           >
-            <span className="text-[#2DD4BF] font-display font-bold tracking-[0.2em] text-[11px] uppercase mb-4 block opacity-80">The Phantom Behind the Trail</span>
+            <span className="text-[#2DD4BF] font-display font-bold tracking-[0.2em] text-[11px] uppercase mb-4 block opacity-80">Meet Your Guide</span>
             <h2 className="text-4xl md:text-6xl lg:text-7xl mb-8 leading-[1.1] font-display font-extrabold tracking-tighter text-white">Brian: Uncovering <span className="text-[#F59E0B] italic font-light">Hidden Kenya</span></h2>
             
             <div className="space-y-6 text-slate-400/90 text-[15px] leading-relaxed max-w-xl font-sans">
               <p>
-                I am not your typical tour guide. I am the elusive shadow on the misty savannas, the silent trekker on the mountain slopes, and the sunset chaser on the shores of Lamu. 
+                I&apos;m not a typical tour guide. I&apos;m the quiet presence on misty savannas, the steady trekker on mountain slopes, and the sunset chaser on the shores of Lamu.
               </p>
               <p>
-                Phantom Trails was born from a desire to showcase the side of Kenya that travelers rarely see. Beyond the tourist buses and crowded parks lie secret trails that hum with ancient stories and untouched beauty.
+                Phantom Trails was born from a desire to show the side of Kenya most travelers miss. Beyond busy parks and familiar routes lie trails that still hum with old stories and untouched beauty.
               </p>
               <p>
-                Whether it&apos;s the roar of a leopard in the dead of night or the silence of the Rift Valley at dawn, I&apos;m here to lead you into the heart of the wild.
+                Whether it&apos;s a leopard&apos;s call after dark or the silence of the Rift Valley at dawn, I&apos;ll lead you into the heart of the wild—respectfully, and at its pace.
               </p>
             </div>
 

@@ -20,7 +20,7 @@ const HERO_SLIDES = [
       { text: "TRAIL" },
     ],
     description:
-      "Curated expeditions through Kenya's secret corridors. Where luxury meets the raw, untamed heartbeat of the wild.",
+      "Curated journeys through Kenya's lesser-known corridors—where thoughtful comfort meets the raw, untamed heartbeat of the wild.",
   },
   {
     image:
@@ -31,7 +31,7 @@ const HERO_SLIDES = [
       { text: "PEAKS" },
     ],
     description:
-      "High-altitude moorlands draped in mist. Discover the silent giants of the Aberdares and beyond.",
+      "High-altitude moorlands wrapped in mist. Discover the silent giants of the Aberdares and beyond.",
   },
   {
     image:
@@ -42,7 +42,7 @@ const HERO_SLIDES = [
       { text: "HUNT" },
     ],
     description:
-      "The Mara transformed by silver moonlight. A theater of shadows where ancient laws still rule the night.",
+      "The Mara under silver moonlight—a theater of shadows where ancient rhythms still rule the night.",
   },
   {
     image:
@@ -53,7 +53,7 @@ const HERO_SLIDES = [
       { text: "WATERS" },
     ],
     description:
-      "Untouched falls and secret rivers. Follow the flow to the heart of Kenya's most pristine sanctuaries.",
+      "Untouched falls and hidden rivers. Follow the flow to Kenya's most pristine sanctuaries.",
   },
 ];
 
@@ -171,7 +171,7 @@ const Hero = () => {
         >
           <button className="group relative w-full sm:w-64 px-10 py-4 bg-[#2DD4BF] text-[#05070A] font-display font-bold text-xs uppercase tracking-widest rounded-full overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(45,212,191,0.3)]">
             <span className="relative z-10 flex items-center justify-center gap-2">
-              Start Your Trail <ArrowRight className="h-4 w-4" />
+              Plan Your Trail <ArrowRight className="h-4 w-4" />
             </span>
             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
           </button>
@@ -179,7 +179,7 @@ const Hero = () => {
           <button className="group relative w-full sm:w-64 px-10 py-4 bg-transparent border border-white/20 text-white font-display font-bold text-xs uppercase tracking-widest rounded-full overflow-hidden transition-all duration-300 hover:border-[#2DD4BF]/50 hover:scale-105">
             <span className="relative z-10 flex items-center justify-center gap-2">
               <Play className="h-3 w-3 fill-white group-hover:fill-[#2DD4BF] group-hover:text-[#2DD4BF] transition-colors" />
-              Watch Reel
+              View Gallery
             </span>
             <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </button>

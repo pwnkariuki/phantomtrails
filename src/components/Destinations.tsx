@@ -33,7 +33,7 @@ const Destinations = () => {
             <h2 className="text-4xl md:text-6xl lg:text-7xl mb-4 font-display font-extrabold tracking-tighter text-white uppercase">
               Hidden <span className="text-[#2DD4BF] italic font-light">Trails</span>
             </h2>
-            <p className="text-slate-400 text-base max-w-lg leading-relaxed">Curated spots across Kenya that define the Phantom experience.</p>
+            <p className="text-slate-400 text-base max-w-lg leading-relaxed">Handpicked places across Kenya—from quiet conservancies to coastlines most travelers never reach.</p>
           </div>
           
           <div className="flex flex-wrap gap-2">

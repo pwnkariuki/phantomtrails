@@ -15,7 +15,7 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
     setTimeout(() => {
-      toast.success("Message sent to the Phantom!", {
+      toast.success("Message sent", {
         description: "Brian will get back to you personally.",
       });
       setIsSubmitting(false);
@@ -41,7 +41,7 @@ const Contact = () => {
               Join the <span className="text-[#2DD4BF] italic font-light">Journey</span>
             </h2>
             <p className="text-slate-400/90 mb-12 text-base leading-relaxed">
-              Ready to uncover Kenya&apos;s hidden gems? Send me an inquiry or sign up for Phantom Trail Updates.
+              Ready to plan a quieter, wilder Kenya? Send an inquiry and Brian will reply personally.
             </p>
 
             <div className="space-y-8">
@@ -55,7 +55,7 @@ const Contact = () => {
                 <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.05] text-[#F59E0B] group-hover:bg-[#F59E0B]/10 transition-all">
                   <Phone className="h-4 w-4" />
                 </div>
-                <span className="text-[13px] font-medium tracking-wide">+254 7XX XXX XXX</span>
+                <span className="text-[13px] font-medium tracking-wide">Available on request</span>
               </div>
               <div className="flex items-center gap-5 text-slate-300 group">
                 <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.05] text-white group-hover:bg-white/10 transition-all">
@@ -126,7 +126,7 @@ const Contact = () => {
                   disabled={isSubmitting}
                   className="w-full h-14 bg-[#2DD4BF] hover:bg-[#2DD4BF]/90 text-[#05070A] font-bold rounded-2xl text-base shadow-[0_15px_30px_rgba(45,212,191,0.2)] transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  {isSubmitting ? "Sending Shadow..." : "Send Inquiry"}
+                  {isSubmitting ? "Sending..." : "Send Inquiry"}
                   <Send className="ml-2 h-4 w-4" />
                 </Button>
               </form>
