@@ -1,11 +1,13 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/base32"
 	"encoding/json"
 	"fmt"
 	"log"
-	"os"
 	"net/http"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -111,7 +113,7 @@ func auditLog(event string, username string, r *http.Request, details string) {
 		"time":     time.Now().UTC().Format(time.RFC3339),
 		"event":    event,
 		"username": username,
-		"ip":      clientKey(r),
+		"ip":       clientKey(r),
 		"details":  details,
 	}
 	raw, _ := json.Marshal(entry)
@@ -202,6 +204,30 @@ func handleLogout(w http.ResponseWriter, r *http.Request) {
 	auditLog("logout", adminUsername(), r, "")
 	http.SetCookie(w, clearSessionCookie())
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func handleTOTPSetup(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
+		return
+	}
+	if !requireAdmin(w, r) {
+		return
+	}
+	buf := make([]byte, 20)
+	if _, err := rand.Read(buf); err != nil {
+		writeJSON(w, http.StatusInternalServerError, apiError{Error: "Could not generate secret"})
+		return
+	}
+	secret := base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(buf)
+	issuer := "Phantom%20Trails"
+	account := adminUsername()
+	otpauth := fmt.Sprintf("otpauth://totp/%s:%s?secret=%s&issuer=%s&algorithm=SHA1&digits=6&period=30", issuer, account, secret, issuer)
+	auditLog("totp_setup_generated", adminUsername(), r, "")
+	writeJSON(w, http.StatusOK, map[string]string{
+		"secret":  secret,
+		"otpauth": otpauth,
+	})
 }
 
 func handleSession(w http.ResponseWriter, r *http.Request) {
@@ -492,4 +518,3 @@ func handleDestinationByID(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
 	}
 }
-

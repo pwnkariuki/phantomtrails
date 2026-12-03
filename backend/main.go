@@ -13,6 +13,7 @@ func main() {
 	mux.HandleFunc("POST /api/auth/login", handleLogin)
 	mux.HandleFunc("POST /api/auth/logout", handleLogout)
 	mux.HandleFunc("GET /api/auth/session", handleSession)
+	mux.HandleFunc("GET /api/auth/totp/setup", handleTOTPSetup)
 	mux.HandleFunc("/api/posts", handlePosts)
 	mux.HandleFunc("/api/posts/{id}", handlePostByID)
 	mux.HandleFunc("/api/destinations", handleDestinations)

@@ -92,20 +92,6 @@ const BrianStory = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-[#05070A] via-transparent to-transparent" />
             </div>
 
-            {/* Floating Stats */}
-            <div className="absolute -bottom-10 -left-10 bg-[#0A0D12] border border-white/10 p-8 rounded-3xl shadow-2xl z-20 max-w-[240px]">
-              <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="text-3xl font-display font-bold text-[#2DD4BF]">15+</div>
-                  <div className="text-[10px] text-slate-400 uppercase tracking-widest leading-tight">Years on the <br /> Trail</div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-3xl font-display font-bold text-[#F59E0B]">400+</div>
-                  <div className="text-[10px] text-slate-400 uppercase tracking-widest leading-tight">Routes <br /> Scouted</div>
-                </div>
-              </div>
-            </div>
-
             <div className="absolute -top-10 -right-10 w-48 h-48 border border-[#2DD4BF]/20 rounded-full animate-pulse" />
             <div className="absolute top-1/2 -right-20 w-80 h-80 bg-[#2DD4BF]/5 blur-[100px] rounded-full pointer-events-none" />
           </motion.div>

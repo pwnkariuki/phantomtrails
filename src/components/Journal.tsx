@@ -31,15 +31,16 @@ const Journal = () => {
               Phantom <span className="text-[#F59E0B] italic">Journal</span>
             </h2>
             <p className="text-slate-400 text-lg mt-6 font-light leading-relaxed">
-              Field notes and stories from Kenya's less-traveled places.
+              Field notes and stories from Kenya&apos;s less-traveled places.
             </p>
           </div>
-          <Link href="/#journal">
-            <button className="text-white/60 hover:text-[#F59E0B] font-display font-bold text-xs uppercase tracking-widest flex items-center gap-3 group transition-colors">
-              Explore All Stories
-              <div className="w-12 h-[1px] bg-white/20 group-hover:bg-[#F59E0B] transition-colors" />
-            </button>
-          </Link>
+          <button
+            onClick={() => document.getElementById("journal")?.scrollIntoView({ behavior: "smooth" })}
+            className="text-white/60 hover:text-[#F59E0B] font-display font-bold text-xs uppercase tracking-widest flex items-center gap-3 group transition-colors"
+          >
+            Explore All Stories
+            <div className="w-12 h-[1px] bg-white/20 group-hover:bg-[#F59E0B] transition-colors" />
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">

@@ -68,13 +68,13 @@ const About = () => {
                 </Button>
               </Link>
               <a 
-                href="#" 
+                href="mailto:brian@phantomtrails.com" 
                 className="flex items-center gap-3 text-slate-300 hover:text-[#2DD4BF] transition-all group"
               >
                 <div className="p-3 rounded-full bg-white/5 border border-white/[0.08] group-hover:border-[#2DD4BF]/40 transition-all">
                   <Instagram className="h-4 w-4" />
                 </div>
-                <span className="text-xs font-bold tracking-widest uppercase opacity-80 group-hover:opacity-100">@phantomtrails</span>
+                <span className="text-xs font-bold tracking-widest uppercase opacity-80 group-hover:opacity-100">Email Brian</span>
               </a>
             </div>
           </motion.div>

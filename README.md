@@ -33,4 +33,20 @@ Curated expeditions through Kenya's secret corridors. Where luxury meets the raw
 ## Admin
 
 Admin auth is handled by the Go backend and enforced by `src/middleware.ts` using the signed `admin_session` cookie.
-Configure `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` for the backend.
+
+Backend environment variables:
+- `ADMIN_USERNAME` (default `admin`)
+- `ADMIN_PASSWORD` (default `phantom`; used only when `ADMIN_PASSWORD_HASH` is unset)
+- `ADMIN_PASSWORD_HASH` (bcrypt hash; preferred for production)
+- `ADMIN_SESSION_SECRET` (HMAC key for the session cookie; required in production)
+- `ADMIN_TOTP_SECRET` (base32 TOTP secret; enables MFA when set)
+- `COOKIE_SECURE=true` (set behind HTTPS)
+- `DATABASE_URL` (PostgreSQL connection string; falls back to JSON file storage when unset)
+- `ALLOWED_ORIGINS` / `FRONTEND_ORIGIN` (comma-separated allowed origins for CSRF protection)
+- `REQUIRE_CF_ACCESS=true` to require Cloudflare Access header
+- `AUDIT_LOG_FILE` (path for audit log; default `audit.log`)
+
+Cloudflare (production):
+- Set the above as Cloudflare/Workers environment variables or secrets.
+- Enable Cloudflare Access on `/admin/*` and forward `CF-Access-Authenticated-User-Email`.
+- Run builds with `npm clean-install`, `npm run build`, `npx wrangler deploy`; do not commit `.open-next/`.

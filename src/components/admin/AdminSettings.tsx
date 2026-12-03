@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Copy, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +11,24 @@ import ImageUpload from "./ImageUpload";
 
 const AdminSettings = () => {
   const [isSaving, setIsSaving] = useState(false);
+  const [mfaSecret, setMfaSecret] = useState("");
+  const [mfaOtpauth, setMfaOtpauth] = useState("");
+  const [mfaLoading, setMfaLoading] = useState(false);
+
+  const generateMfa = async () => {
+    setMfaLoading(true);
+    try {
+      const response = await fetch("/api/auth/totp/setup", { credentials: "include" });
+      if (!response.ok) throw new Error("Failed");
+      const data = await response.json();
+      setMfaSecret(data.secret || "");
+      setMfaOtpauth(data.otpauth || "");
+    } catch {
+      // ignore
+    } finally {
+      setMfaLoading(false);
+    }
+  };
   const [heroImages, setHeroImages] = useState<string[]>([
     "https://images.unsplash.com/photo-1544465544-1b71aee9dfa3?q=80&w=2070",
     "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070"
@@ -134,6 +153,45 @@ const AdminSettings = () => {
               <Switch defaultChecked />
             </div>
           </div>
+        </section>
+
+        {/* MFA Setup */}
+        <section className="space-y-6">
+          <div className="flex items-center gap-3 border-b border-white/5 pb-4">
+            <ShieldCheck className="h-5 w-5 text-purple-400" />
+            <h2 className="text-lg font-display font-bold text-white uppercase tracking-wider">Two-Factor Authentication</h2>
+          </div>
+          <p className="text-slate-400 text-sm">
+            Generate a new TOTP secret, add it to your authenticator app, then set <code className="text-[#2DD4BF]">ADMIN_TOTP_SECRET</code> to the generated value and restart the backend to enforce MFA.
+          </p>
+          <Button type="button" onClick={generateMfa} disabled={mfaLoading} className="bg-white/5 border border-white/10 text-white hover:bg-white/10">
+            {mfaLoading ? "Generating..." : "Generate MFA secret"}
+          </Button>
+          {mfaSecret && (
+            <div className="space-y-4 p-6 bg-white/5 border border-white/10 rounded-2xl">
+              <div className="flex items-center gap-3">
+                <code className="text-[#2DD4BF] text-sm break-all">{mfaSecret}</code>
+                <button
+                  type="button"
+                  onClick={() => navigator.clipboard.writeText(mfaSecret)}
+                  className="p-2 rounded-lg bg-white/5 hover:bg-white/10"
+                  aria-label="Copy secret"
+                >
+                  <Copy className="h-4 w-4 text-slate-300" />
+                </button>
+              </div>
+              {mfaOtpauth && (
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(mfaOtpauth)}`}
+                  alt="TOTP QR code"
+                  className="rounded-lg bg-white p-2"
+                />
+              )}
+              <p className="text-xs text-slate-500 italic">
+                Set ADMIN_TOTP_SECRET={mfaSecret} in your backend environment, then restart. Keep this secret safe; it is shown only once.
+              </p>
+            </div>
+          )}
         </section>
 
         <div className="pt-8 flex justify-end sticky bottom-8 z-20">

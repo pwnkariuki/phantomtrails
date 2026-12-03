@@ -169,14 +169,14 @@ const Hero = () => {
           transition={{ duration: 1, delay: 0.6 }}
           className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center mb-24 md:mb-0"
         >
-          <button className="group relative w-full sm:w-64 px-10 py-4 bg-[#2DD4BF] text-[#05070A] font-display font-bold text-xs uppercase tracking-widest rounded-full overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(45,212,191,0.3)]">
+          <button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })} className="group relative w-full sm:w-64 px-10 py-4 bg-[#2DD4BF] text-[#05070A] font-display font-bold text-xs uppercase tracking-widest rounded-full overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(45,212,191,0.3)]">
             <span className="relative z-10 flex items-center justify-center gap-2">
               Plan Your Trail <ArrowRight className="h-4 w-4" />
             </span>
             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
           </button>
 
-          <button className="group relative w-full sm:w-64 px-10 py-4 bg-transparent border border-white/20 text-white font-display font-bold text-xs uppercase tracking-widest rounded-full overflow-hidden transition-all duration-300 hover:border-[#2DD4BF]/50 hover:scale-105">
+          <button onClick={() => document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" })} className="group relative w-full sm:w-64 px-10 py-4 bg-transparent border border-white/20 text-white font-display font-bold text-xs uppercase tracking-widest rounded-full overflow-hidden transition-all duration-300 hover:border-[#2DD4BF]/50 hover:scale-105">
             <span className="relative z-10 flex items-center justify-center gap-2">
               <Play className="h-3 w-3 fill-white group-hover:fill-[#2DD4BF] group-hover:text-[#2DD4BF] transition-colors" />
               View Gallery

@@ -101,19 +101,15 @@ const Support = () => {
                   </div>
                 </div>
                 
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center py-3 border-b border-emerald-500/10">
-                    <span className="text-slate-400 text-sm">Till Number</span>
-                    <span className="text-white font-display text-xl tracking-widest">5923841</span>
-                  </div>
-                  <div className="flex justify-between items-center py-3 border-b border-emerald-500/10">
-                    <span className="text-slate-400 text-sm">Account Name</span>
-                    <span className="text-white font-sans text-sm uppercase">Phantom Trails</span>
-                  </div>
-                </div>
-                <p className="mt-6 text-xs text-slate-500 leading-relaxed italic">
-                  * Go to Lipa na M-PESA, select Buy Goods & Services, enter the Till Number above.
+                <p className="text-slate-400 text-sm leading-relaxed">
+                  Payment details are shared directly so you always have the current, verified number. Email us and we&apos;ll send the latest M-PESA instructions.
                 </p>
+                <a
+                  href="mailto:brian@phantomtrails.com?subject=Support%20Phantom%20Trails"
+                  className="mt-6 inline-flex items-center justify-center w-full py-3 rounded-xl bg-emerald-500 text-white font-display font-bold uppercase tracking-widest text-xs hover:bg-emerald-600 transition-all"
+                >
+                  Email for payment details
+                </a>
               </div>
 
               {/* International */}

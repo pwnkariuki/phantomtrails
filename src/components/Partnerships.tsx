@@ -1,48 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import { Sparkles, Users, Globe } from "lucide-react";
-import LazyLoad from "@/components/lazy-load";
-
-const partners = [
-  { 
-    name: "National Geographic", 
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/National_Geographic_logo.svg/2560px-National_Geographic_logo.svg.png" 
-  },
-  { 
-    name: "Patagonia", 
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Patagonia_logo.svg/1200px-Patagonia_logo.svg.png" 
-  },
-  { 
-    name: "The North Face", 
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/The_North_Face_logo.svg/1200px-The_North_Face_logo.svg.png" 
-  },
-  { 
-    name: "Land Rover", 
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Land_Rover_logo_2011.svg/1200px-Land_Rover_logo_2011.svg.png" 
-  },
-  { 
-    name: "Kenya Airways", 
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Kenya_Airways_Logo.svg/1280px-Kenya_Airways_Logo.svg.png" 
-  },
-  { 
-    name: "Safaricom", 
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Safaricom_logo.svg/1200px-Safaricom_logo.svg.png" 
-  },
-  { 
-    name: "WildAid", 
-    logo: "https://upload.wikimedia.org/wikipedia/en/thumb/f/f1/WildAid_logo.svg/1200px-WildAid_logo.svg.png" 
-  },
-  { 
-    name: "KCB Bank", 
-    logo: "https://upload.wikimedia.org/wikipedia/en/thumb/5/52/KCB_Bank_Kenya_logo.svg/1200px-KCB_Bank_Kenya_logo.svg.png" 
-  },
-];
-
 const Partnerships = () => {
-  const duplicatedPartners = [...partners, ...partners, ...partners];
-
   return (
     <section id="partnerships" className="relative py-32 bg-[#05070A] overflow-hidden">
       <style dangerouslySetInnerHTML={{ __html: `
@@ -73,39 +33,14 @@ const Partnerships = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <span className="text-[#2DD4BF] text-[10px] uppercase tracking-[0.5em] font-display font-bold mb-4 block">Our Standards</span>
+            <span className="text-[#2DD4BF] text-[10px] uppercase tracking-[0.5em] font-display font-bold mb-4 block">Partnerships</span>
             <h2 className="text-4xl md:text-6xl lg:text-7xl font-display font-normal text-white mb-6 tracking-tight uppercase">
-              Inspired <span className="text-[#2DD4BF] italic">By</span>
+              Work With <span className="text-[#2DD4BF] italic">Us</span>
             </h2>
             <p className="text-slate-400 max-w-2xl mx-auto text-base leading-relaxed font-light">
-              Brands and organizations whose standards we admire—and the partners who help us protect Kenya's wild places.
+              We don&apos;t claim endorsements we haven&apos;t earned. Phantom Trails is an independent studio; when we partner with a conservancy, guide, or community, we name them directly in the stories we publish.
             </p>
           </motion.div>
-        </div>
-      </div>
-
-      {/* Full Width Marquee Area */}
-      <div className="relative w-full mb-32">
-        <div className="absolute left-0 top-0 bottom-0 w-32 md:w-80 bg-gradient-to-r from-[#05070A] to-transparent z-20 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-32 md:w-80 bg-gradient-to-l from-[#05070A] to-transparent z-20 pointer-events-none" />
-
-        <div className="flex overflow-hidden border-y border-white/[0.05] bg-white/[0.02]">
-          <div className="flex whitespace-nowrap py-16 animate-marquee">
-            {duplicatedPartners.map((partner, index) => (
-              <div
-                key={`${partner.name}-${index}`}
-                className="flex items-center justify-center mx-12 md:mx-20 grayscale opacity-30 hover:grayscale-0 hover:opacity-100 transition-all duration-700 cursor-pointer"
-              >
-                <LazyLoad height={48} offset={200} once>
-                  <img
-                    src={partner.logo}
-                    alt={partner.name}
-                    className="h-10 md:h-12 w-auto object-contain brightness-200 hover:brightness-100 transition-all"
-                  />
-                </LazyLoad>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 

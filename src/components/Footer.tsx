@@ -1,6 +1,5 @@
 "use client";
 
-import { Instagram, Twitter, Youtube, Facebook } from "lucide-react";
 import Link from "next/link";
 
 const Footer = () => {
@@ -15,20 +14,15 @@ const Footer = () => {
               </span>
             </Link>
             <p className="text-slate-500 text-base mb-10 max-w-sm leading-relaxed">
-              Thoughtful journeys through Kenya's quieter, wilder places.
+              Thoughtful journeys through Kenya&apos;s quieter, wilder places.
               Follow the trail, leave only footprints.
             </p>
-            <div className="flex gap-4">
-              {[Instagram, Twitter, Youtube, Facebook].map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-[#2DD4BF]/40 hover:text-[#2DD4BF] transition-all hover:-translate-y-1"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
+            <a
+              href="mailto:brian@phantomtrails.com"
+              className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-[#2DD4BF] transition-colors"
+            >
+              brian@phantomtrails.com
+            </a>
           </div>
 
           <div>
@@ -75,16 +69,12 @@ const Footer = () => {
             <p className="text-[13px] text-slate-600 mb-8 italic leading-relaxed">
               Join for trail updates, new stories, and quiet invitations to upcoming journeys.
             </p>
-            <div className="relative group">
-              <input
-                type="email"
-                placeholder="you@trail.com"
-                className="w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl py-4 px-6 focus:border-[#2DD4BF]/50 outline-none transition-all text-white text-sm placeholder:text-slate-700"
-              />
-              <button className="absolute right-2 top-2 bottom-2 bg-[#2DD4BF] text-[#05070A] text-[11px] font-bold uppercase tracking-widest px-6 rounded-xl hover:bg-[#2DD4BF]/90 transition-all cursor-pointer">
-                Join
-              </button>
-            </div>
+            <a
+              href="mailto:brian@phantomtrails.com?subject=Trail%20updates"
+              className="inline-flex items-center justify-center w-full py-4 px-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-sm text-slate-300 hover:border-[#2DD4BF]/40 hover:text-[#2DD4BF] transition-all"
+            >
+              Email to get trail updates
+            </a>
           </div>
         </div>
 

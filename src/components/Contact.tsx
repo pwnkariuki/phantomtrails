@@ -1,26 +1,26 @@
 "use client";
-
-import { useState } from "react";
 import { motion } from "framer-motion";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, Mail, MapPin, Phone, Instagram, Twitter, Youtube } from "lucide-react";
 
 const Contact = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setTimeout(() => {
-      toast.success("Message sent", {
-        description: "Brian will get back to you personally.",
-      });
-      setIsSubmitting(false);
-      (e.target as HTMLFormElement).reset();
-    }, 1500);
+    const form = e.target as HTMLFormElement;
+    const data = new FormData(form);
+    const name = String(data.get("name") || "");
+    const email = String(data.get("email") || "");
+    const trail = String(data.get("trail") || "");
+    const message = String(data.get("message") || "");
+    const subject = encodeURIComponent(`Phantom Trails inquiry${trail ? `: ${trail}` : ""}`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nTrail: ${trail}\n\n${message}`
+    );
+    window.location.href = `mailto:brian@phantomtrails.com?subject=${subject}&body=${body}`;
+    form.reset();
   };
 
   return (
@@ -69,7 +69,7 @@ const Contact = () => {
               <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-6">Follow the trail</h3>
               <div className="flex gap-4">
                 {[Instagram, Twitter, Youtube].map((Icon, i) => (
-                  <a key={i} href="#" className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-[#2DD4BF]/40 hover:text-[#2DD4BF] transition-all hover:-translate-y-1 shadow-xl">
+                  <a key={i} href="mailto:brian@phantomtrails.com" className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-[#2DD4BF]/40 hover:text-[#2DD4BF] transition-all hover:-translate-y-1 shadow-xl">
                     <Icon className="h-4 w-4" />
                   </a>
                 ))}
@@ -92,6 +92,7 @@ const Contact = () => {
                   <div className="space-y-3">
                     <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 ml-1">Your Name</label>
                     <Input 
+                      name="name"
                       placeholder="Ghost Traveler" 
                       required 
                       className="bg-white/5 border-white/[0.08] focus:border-[#2DD4BF]/50 h-12 rounded-xl text-white text-sm placeholder:text-slate-600 focus:bg-white/[0.07] transition-all"
@@ -100,6 +101,7 @@ const Contact = () => {
                   <div className="space-y-3">
                     <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 ml-1">Email Address</label>
                     <Input 
+                      name="email"
                       type="email" 
                       placeholder="you@adventure.com" 
                       required 
@@ -110,6 +112,7 @@ const Contact = () => {
                 <div className="space-y-3">
                   <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 ml-1">The Trail You Seek</label>
                   <Input 
+                    name="trail"
                     placeholder="e.g. Maasai Mara Secret Spots" 
                     className="bg-white/5 border-white/[0.08] focus:border-[#2DD4BF]/50 h-12 rounded-xl text-white text-sm placeholder:text-slate-600 focus:bg-white/[0.07] transition-all"
                   />
@@ -117,16 +120,16 @@ const Contact = () => {
                 <div className="space-y-3">
                   <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 ml-1">Message</label>
                   <Textarea 
+                    name="message"
                     placeholder="Tell me about your dream Kenyan adventure..." 
                     required 
                     className="bg-white/5 border-white/[0.08] focus:border-[#2DD4BF]/50 min-h-[140px] rounded-2xl py-4 text-white text-sm placeholder:text-slate-600 focus:bg-white/[0.07] transition-all"
                   />
                 </div>
                 <Button 
-                  disabled={isSubmitting}
                   className="w-full h-14 bg-[#2DD4BF] hover:bg-[#2DD4BF]/90 text-[#05070A] font-bold rounded-2xl text-base shadow-[0_15px_30px_rgba(45,212,191,0.2)] transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  {isSubmitting ? "Sending..." : "Send Inquiry"}
+                  Send Inquiry
                   <Send className="ml-2 h-4 w-4" />
                 </Button>
               </form>

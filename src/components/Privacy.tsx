@@ -47,7 +47,7 @@ const Privacy = () => {
                 The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information.
               </p>
               <ul className="list-disc list-inside space-y-2">
-                <li>Email address (for newsletter subscription)</li>
+                <li>Email address and name (when you send an inquiry through the contact form)</li>
                 <li>Log Files: We follow a standard procedure of using log files. These files log visitors when they visit websites.</li>
                 <li>Cookies and Web Beacons: Like any other website, Phantom Trails uses &apos;cookies&apos;. These cookies are used to store information including visitors&apos; preferences.</li>
               </ul>
@@ -68,7 +68,7 @@ const Privacy = () => {
                 <li>Improve, personalize, and expand our website</li>
                 <li>Understand and analyze how you use our website</li>
                 <li>Develop new products, services, features, and functionality</li>
-                <li>Communicate with you via our newsletter</li>
+                <li>Reply to your inquiries</li>
               </ul>
             </div>
           </section>
