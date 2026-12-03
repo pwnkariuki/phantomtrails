@@ -1,0 +1,262 @@
+{
+  "posts": [
+    {
+      "id": "1",
+      "slug": "lake-nakuru-morning",
+      "title": "Chasing the Pink: A Morning at Lake Nakuru",
+      "excerpt": "The sun hadn't yet touched the water when I arrived. Thousands of flamingos created a living, breathing veil of pink...",
+      "date": "May 12, 2024",
+      "readTime": "6 min read",
+      "tag": "Photography",
+      "image": "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&q=80&w=1200",
+      "author": "Brian",
+      "sections": [
+        {
+          "id": "s1",
+          "type": "text",
+          "content": "The air was crisp, carrying the scent of salt and ancient earth. Lake Nakuru lay before me like a sheet of hammered silver, waiting for the first touch of the sun to reveal its secrets. I had arrived at 5:00 AM, my camera gear heavy but my steps light with anticipation."
+        },
+        {
+          "id": "s2",
+          "type": "image",
+          "content": "A wide shot of the lake at dawn",
+          "image": "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&q=80&w=1200",
+          "caption": "The first light breaking over the horizon."
+        },
+        {
+          "id": "s3",
+          "type": "quote",
+          "content": "Nature doesn't hurry, yet everything is accomplished. At Lake Nakuru, time seems to stand still until the flamingos take flight."
+        },
+        {
+          "id": "s4",
+          "type": "text",
+          "content": "As the first rays of light broke over the horizon, the 'pink veil' began to move. Thousands upon thousands of flamingos stirred in unison, their calls creating a primal soundtrack to the morning. It wasn't just a sight; it was an immersion into a world that felt untouched by time."
+        },
+        {
+          "id": "s5",
+          "type": "image",
+          "content": "Flamingos in flight",
+          "image": "https://images.unsplash.com/photo-1444464666168-49d633b867ad?auto=format&fit=crop&q=80&w=1200",
+          "caption": "A symphony of motion and color."
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "slug": "aberdare-ranges-solitude",
+      "title": "Finding Solitude in the Aberdare Ranges",
+      "excerpt": "Walking through the ancient moorlands, the mist becomes your only companion. A journey into the heart of silent peaks...",
+      "date": "June 05, 2024",
+      "readTime": "8 min read",
+      "tag": "Hiking",
+      "image": "https://images.unsplash.com/photo-1493246507139-91e8bef99c02?auto=format&fit=crop&q=80&w=1200",
+      "author": "Brian",
+      "sections": [
+        {
+          "id": "s6",
+          "type": "text",
+          "content": "The Aberdares are not just mountains; they are a mood. High-altitude moorlands draped in mist, where giant lobelias stand like sentinels of a forgotten age. Here, the silence is so profound it has a weight of its own."
+        },
+        {
+          "id": "s7",
+          "type": "quote",
+          "content": "In the mist of the Aberdares, you don't find the trail; the trail finds you."
+        },
+        {
+          "id": "s8",
+          "type": "image",
+          "content": "Misty moorlands",
+          "image": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=1200",
+          "caption": "The ethereal beauty of the high-altitude moorlands."
+        },
+        {
+          "id": "s9",
+          "type": "text",
+          "content": "My trek took me through the 'Queen's Cave' and across the Chania Falls. Every turn revealed a new texture of green, a new layer of fog. I spent hours without seeing another human soul, only the occasional tracks of a melanistic leopard or the distant call of a mountain bird."
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "slug": "midnight-safari-predators",
+      "title": "Midnight Safari: The Secret Life of Predators",
+      "excerpt": "Armed with thermal cameras and a local scout, we ventured into the Mara darkness. What we saw was hauntingly beautiful...",
+      "date": "July 20, 2024",
+      "readTime": "12 min read",
+      "tag": "Wildlife",
+      "image": "https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&q=80&w=1200",
+      "author": "Brian",
+      "sections": [
+        {
+          "id": "s10",
+          "type": "text",
+          "content": "The Mara at night is a completely different world. The golden plains of the day transform into a theater of shadows and silver moonlight. With the engine silenced and only our thermal scopes to guide us, we became ghosts in the dark."
+        },
+        {
+          "id": "s11",
+          "type": "image",
+          "content": "Lion in the dark",
+          "image": "https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&q=80&w=1200",
+          "caption": "A pride of lions stalking through the tall grass."
+        },
+        {
+          "id": "s12",
+          "type": "text",
+          "content": "Suddenly, a pair of eyes caught the light. A leopard, draped across the limb of an acacia tree, watching us with indifferent intensity. It was a reminder that in this landscape, we are merely guests in a realm ruled by the ancient laws of the hunt."
+        },
+        {
+          "id": "s13",
+          "type": "quote",
+          "content": "The night has eyes, and the Mara never truly sleeps."
+        }
+      ]
+    }
+  ],
+  "destinations": [
+    {
+      "id": 1,
+      "slug": "maasai-mara",
+      "title": "Maasai Mara",
+      "category": "Wildlife",
+      "image": "https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&q=80&w=1200",
+      "fact": "Home to the Great Migration",
+      "size": "large",
+      "description": "The crown jewel of Kenya's wildlife conservation. A land where the horizon never ends and the spirit of the wild runs free. Tracing the phantom steps of the big cats across the golden savannas.",
+      "details": [
+        {
+          "label": "Best Time",
+          "value": "July - October"
+        },
+        {
+          "label": "Experience",
+          "value": "Midnight Game Drives"
+        },
+        {
+          "label": "Stay",
+          "value": "Hidden Luxury Camps"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "mount-kenya",
+      "title": "Mount Kenya",
+      "category": "Hiking",
+      "image": "https://images.unsplash.com/photo-1493246507139-91e8bef99c02?auto=format&fit=crop&q=80&w=1200",
+      "fact": "Africa's second highest peak",
+      "size": "small",
+      "description": "Ascend through ancient forests into the realm of clouds. Mount Kenya offers technical climbs and serene moorland treks, far from the commercial crowds of Kilimanjaro.",
+      "details": [
+        {
+          "label": "Elevation",
+          "value": "5,199m"
+        },
+        {
+          "label": "Routes",
+          "value": "Sirimon, Chogoria"
+        },
+        {
+          "label": "Level",
+          "value": "Intermediate to Pro"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "diani-beach",
+      "title": "Diani Beach",
+      "category": "Beaches",
+      "image": "https://images.unsplash.com/photo-1534185798444-29ad9678853b?auto=format&fit=crop&q=80&w=1200",
+      "fact": "Pristine white sands & turquoise waters",
+      "size": "small",
+      "description": "The silver coast where the Indian Ocean whispers secrets to the shore. Diani is a sanctuary of coral reefs, kiting winds, and moonlit beach dinners.",
+      "details": [
+        {
+          "label": "Vibe",
+          "value": "Tropical Zen"
+        },
+        {
+          "label": "Activities",
+          "value": "Diving, Kitesurfing"
+        },
+        {
+          "label": "Secret",
+          "value": "The Sandbar at Low Tide"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "rift-valley",
+      "title": "Rift Valley",
+      "category": "Road Trips",
+      "image": "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&q=80&w=1200",
+      "fact": "Breathtaking geological wonders",
+      "size": "large",
+      "description": "A scar on the earth that birthed humanity. The Great Rift Valley is a playground of crater lakes, steam vents, and panoramic escarpments that defy imagination.",
+      "details": [
+        {
+          "label": "Drive",
+          "value": "Escarpment Road"
+        },
+        {
+          "label": "Lakes",
+          "value": "Naivasha, Nakuru, Bogoria"
+        },
+        {
+          "label": "Highlight",
+          "value": "Hell's Gate Gorges"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "lamu-island",
+      "title": "Lamu Island",
+      "category": "Culture",
+      "image": "https://images.unsplash.com/photo-1527498406965-06bc2295bc0b?auto=format&fit=crop&q=80&w=1200",
+      "fact": "Kenya's oldest living town",
+      "size": "small",
+      "description": "Step back in time where donkeys rule the narrow streets and dhows sail by the moon. Lamu is a living museum of Swahili culture and architectural mastery.",
+      "details": [
+        {
+          "label": "History",
+          "value": "14th Century"
+        },
+        {
+          "label": "Transport",
+          "value": "Dhows & Donkeys"
+        },
+        {
+          "label": "Must Do",
+          "value": "Sunset Sail"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "wild-encounters",
+      "title": "Wild Encounters",
+      "category": "Wildlife",
+      "image": "https://images.unsplash.com/photo-1523805081730-6144a778a660?auto=format&fit=crop&q=80&w=1200",
+      "fact": "Close-up with the elusive predators",
+      "size": "small",
+      "description": "For those who seek more than just a sighting. We go where the trackers go, learning the language of the bush and witnessing the raw drama of survival.",
+      "details": [
+        {
+          "label": "Focus",
+          "value": "Apex Predators"
+        },
+        {
+          "label": "Method",
+          "value": "Bush Tracking"
+        },
+        {
+          "label": "Ethos",
+          "value": "Respect the Distance"
+        }
+      ]
+    }
+  ]
+}

@@ -14,15 +14,17 @@ import {
   Facebook,
   ArrowRight,
 } from "lucide-react";
-import { POSTS } from "@/data/posts";
-import { useEffect } from "react";
+import type { Post } from "@/data/posts";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import LazyLoad from "@/components/lazy-load";
 
 export default function JournalPostPage() {
   const params = useParams();
   const slug = params.slug as string;
-  const post = POSTS.find((p) => p.slug === slug);
+  const [post, setPost] = useState<Post | null>(null);
+  const [relatedPosts, setRelatedPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
@@ -32,7 +34,31 @@ export default function JournalPostPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    let active = true;
+    fetch("/api/posts")
+      .then((response) => (response.ok ? response.json() : []))
+      .then((data: Post[]) => {
+        if (!active) return;
+        const list = Array.isArray(data) ? data : [];
+        setPost(list.find((item) => item.slug === slug) || null);
+        setRelatedPosts(list.filter((item) => item.slug !== slug).slice(0, 2));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#05070A] text-white">
+        <p className="text-slate-400">Loading story...</p>
+      </div>
+    );
+  }
 
   if (!post) {
     return (
@@ -69,7 +95,7 @@ export default function JournalPostPage() {
     }
   };
 
-  const relatedPosts = POSTS.filter((p) => p.slug !== slug).slice(0, 2);
+
 
   return (
     <div className="bg-[#05070A] min-h-screen pb-24">

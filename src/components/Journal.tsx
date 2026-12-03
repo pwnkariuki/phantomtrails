@@ -4,10 +4,20 @@ import { motion } from "framer-motion";
 import { Calendar, Clock, ArrowRight, Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { POSTS } from "@/data/posts";
+import type { Post } from "@/data/posts";
+import { useEffect, useState } from "react";
 import LazyLoad from "@/components/lazy-load";
 
 const Journal = () => {
+  const [posts, setPosts] = useState<Post[]>([]);
+
+  useEffect(() => {
+    fetch("/api/posts")
+      .then((response) => (response.ok ? response.json() : []))
+      .then((data: Post[]) => setPosts(Array.isArray(data) ? data : []))
+      .catch(() => setPosts([]));
+  }, []);
+
   return (
     <section id="journal" className="py-32 bg-[#05070A] relative overflow-hidden">
       {/* Background decoration */}
@@ -33,7 +43,7 @@ const Journal = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          {POSTS.map((post, idx) => (
+          {posts.map((post, idx) => (
             <motion.div
               key={post.id}
               initial={{ opacity: 0, y: 30 }}

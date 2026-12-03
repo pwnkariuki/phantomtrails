@@ -12,23 +12,40 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DESTINATIONS } from "@/data/destinations";
-import { useEffect } from "react";
+import type { Destination } from "@/data/destinations";
+import { useEffect, useState } from "react";
 import LazyLoad from "@/components/lazy-load";
 
 export default function TrailDetailPage() {
   const params = useParams();
   const router = useRouter();
   const slug = params.slug as string;
-  const trail = DESTINATIONS.find((d) => d.slug === slug);
+  const [trail, setTrail] = useState<Destination | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!trail) {
-      router.replace("/");
-    }
-  }, [trail, router]);
+    let active = true;
+    fetch("/api/destinations")
+      .then((response) => (response.ok ? response.json() : []))
+      .then((data: Destination[]) => {
+        if (!active) return;
+        const found = (Array.isArray(data) ? data : []).find((item) => item.slug === slug) || null;
+        setTrail(found);
+        setLoading(false);
+        if (!found) router.replace("/");
+      })
+      .catch(() => {
+        if (active) {
+          setLoading(false);
+          router.replace("/");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, router]);
 
-  if (!trail) return null;
+  if (loading || !trail) return null;
 
   return (
     <div className="min-h-screen bg-[#05070A] text-slate-200">

@@ -1,13 +1,20 @@
 package main
 
 import (
+	_ "embed"
+	"encoding/json"
 	"sync"
 )
 
+//go:embed seed.json
+var seedData []byte
+
 type PostSection struct {
-	Heading string `json:"heading"`
-	Body    string `json:"body"`
+	ID      string `json:"id,omitempty"`
+	Type    string `json:"type"`
+	Content string `json:"content"`
 	Image   string `json:"image,omitempty"`
+	Caption string `json:"caption,omitempty"`
 }
 
 type Post struct {
@@ -24,9 +31,8 @@ type Post struct {
 }
 
 type DestinationDetail struct {
-	Heading string `json:"heading"`
-	Body    string `json:"body"`
-	Image   string `json:"image,omitempty"`
+	Label string `json:"label"`
+	Value string `json:"value"`
 }
 
 type Destination struct {
@@ -150,4 +156,22 @@ func (s *Store) DeleteDestination(id int64) (Destination, bool) {
 		}
 	}
 	return Destination{}, false
+}
+
+func loadSeed() {
+	var seed struct {
+		Posts        []Post        `json:"posts"`
+		Destinations []Destination `json:"destinations"`
+	}
+	if err := json.Unmarshal(seedData, &seed); err != nil {
+		return
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if len(seed.Posts) > 0 {
+		store.posts = seed.Posts
+	}
+	if len(seed.Destinations) > 0 {
+		store.destinations = seed.Destinations
+	}
 }

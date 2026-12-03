@@ -187,7 +187,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 			ID:       fmt.Sprintf("post-%d", time.Now().UnixMilli()),
 			Slug:     fmt.Sprintf("%s-%d", slugify(title), time.Now().UnixMilli()),
 			Title:    title,
-			Excerpt:  "",
+			Excerpt:  stringField(body, "excerpt", ""),
 			Date:     time.Now().Format("January 2, 2006"),
 			ReadTime: "5 min read",
 			Tag:      tag,
@@ -199,10 +199,23 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 			for _, raw := range sections {
 				if section, ok := raw.(map[string]any); ok {
 					post.Sections = append(post.Sections, PostSection{
-						Heading: stringField(section, "heading", ""),
-						Body:    stringField(section, "body", ""),
+						ID:      stringField(section, "id", ""),
+						Type:    stringField(section, "type", "text"),
+						Content: stringField(section, "content", ""),
 						Image:   stringField(section, "image", ""),
+						Caption: stringField(section, "caption", ""),
 					})
+				}
+			}
+		}
+		if post.Excerpt == "" {
+			for _, section := range post.Sections {
+				if section.Type == "text" && section.Content != "" {
+					post.Excerpt = section.Content
+					if len(post.Excerpt) > 180 {
+						post.Excerpt = post.Excerpt[:180] + "..."
+					}
+					break
 				}
 			}
 		}
@@ -261,12 +274,17 @@ func handlePostByID(w http.ResponseWriter, r *http.Request) {
 			for _, raw := range sections {
 				if section, ok := raw.(map[string]any); ok {
 					updated.Sections = append(updated.Sections, PostSection{
-						Heading: stringField(section, "heading", ""),
-						Body:    stringField(section, "body", ""),
+						ID:      stringField(section, "id", ""),
+						Type:    stringField(section, "type", "text"),
+						Content: stringField(section, "content", ""),
 						Image:   stringField(section, "image", ""),
+						Caption: stringField(section, "caption", ""),
 					})
 				}
 			}
+		}
+		if value, ok := body["excerpt"].(string); ok {
+			updated.Excerpt = value
 		}
 		result, _ := store.UpdatePost(id, updated)
 		writeJSON(w, http.StatusOK, result)
@@ -318,9 +336,8 @@ func handleDestinations(w http.ResponseWriter, r *http.Request) {
 			for _, raw := range details {
 				if detail, ok := raw.(map[string]any); ok {
 					destination.Details = append(destination.Details, DestinationDetail{
-						Heading: stringField(detail, "heading", ""),
-						Body:    stringField(detail, "body", ""),
-						Image:   stringField(detail, "image", ""),
+						Label: stringField(detail, "label", ""),
+						Value: stringField(detail, "value", ""),
 					})
 				}
 			}
@@ -387,9 +404,8 @@ func handleDestinationByID(w http.ResponseWriter, r *http.Request) {
 			for _, raw := range details {
 				if detail, ok := raw.(map[string]any); ok {
 					updated.Details = append(updated.Details, DestinationDetail{
-						Heading: stringField(detail, "heading", ""),
-						Body:    stringField(detail, "body", ""),
-						Image:   stringField(detail, "image", ""),
+						Label: stringField(detail, "label", ""),
+						Value: stringField(detail, "value", ""),
 					})
 				}
 			}

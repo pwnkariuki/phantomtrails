@@ -1,21 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import LazyLoad from "@/components/lazy-load";
-import { DESTINATIONS } from "@/data/destinations";
+import type { Destination } from "@/data/destinations";
 
 const CATEGORIES = ["All", "Wildlife", "Hiking", "Beaches", "Culture", "Road Trips"];
 
 const Destinations = () => {
   const [activeFilter, setActiveFilter] = useState("All");
+  const [destinations, setDestinations] = useState<Destination[]>([]);
 
-  const filteredDestinations = activeFilter === "All" 
-    ? DESTINATIONS 
-    : DESTINATIONS.filter(dest => dest.category === activeFilter);
+  useEffect(() => {
+    fetch("/api/destinations")
+      .then((response) => (response.ok ? response.json() : []))
+      .then((data: Destination[]) => setDestinations(Array.isArray(data) ? data : []))
+      .catch(() => setDestinations([]));
+  }, []);
+
+  const filteredDestinations = activeFilter === "All"
+    ? destinations
+    : destinations.filter((dest) => dest.category === activeFilter);
 
   return (
     <section id="destinations" className="py-24 bg-[#0F172A]/10">
