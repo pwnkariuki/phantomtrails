@@ -9,3 +9,6 @@ yarn-error.log*
 pnpm-debug.log*
 *.tsbuildinfo
 .env*
+
+# Go backend binary
+backend/phantomtrails-backend

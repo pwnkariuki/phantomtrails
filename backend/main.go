@@ -1,0 +1,29 @@
+package main
+
+import (
+	"log"
+	"net/http"
+	"os"
+)
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/health", handleHealth)
+	mux.HandleFunc("POST /api/auth/login", handleLogin)
+	mux.HandleFunc("POST /api/auth/logout", handleLogout)
+	mux.HandleFunc("GET /api/auth/session", handleSession)
+	mux.HandleFunc("/api/posts", handlePosts)
+	mux.HandleFunc("/api/posts/{id}", handlePostByID)
+	mux.HandleFunc("/api/destinations", handleDestinations)
+	mux.HandleFunc("/api/destinations/{id}", handleDestinationByID)
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	log.Printf("phantomtrails backend listening on :%s", port)
+	if err := http.ListenAndServe(":"+port, mux); err != nil {
+		log.Fatal(err)
+	}
+}
