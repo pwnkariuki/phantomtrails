@@ -4,7 +4,7 @@ import { DESTINATIONS } from "@/data/destinations";
 import type { Post } from "@/data/posts";
 import type { Destination } from "@/data/destinations";
 
-const baseUrl = "https://phantomtrails.com";
+const baseUrl = "https://phantomtrails.devbriankariuki.workers.dev";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
