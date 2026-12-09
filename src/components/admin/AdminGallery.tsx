@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Plus,
@@ -27,7 +27,7 @@ import { Label } from "@/components/ui/label";
 // API base path - will be proxied by Next.js
 const API_BASE = "/api";
 
-const INITIAL_GALLERY = [];
+const INITIAL_GALLERY: { id: number; url: string; title: string }[] = [];
 
 const AdminGallery = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -39,27 +39,17 @@ const AdminGallery = () => {
     img.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleDelete = async (id: string) => {
-    const response = await fetch(`/api/gallery/${id}`, { method: "DELETE" });
-    if (response.ok) {
-      setGalleryImages((current) => current.filter(img => img !== `${id}`));
-      toast.success("Image deleted from gallery");
-    } else {
-      toast.error("Failed to delete image");
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     const formData = new FormData();
-    const title = (e.target as any).querySelector('input[name="gallery-title"]')?.value || "";
+    const title = (e.target as HTMLFormElement).querySelector<HTMLInputElement>('input[name="gallery-title"]')?.value || "";
 
     // Add selected images
-    const imageInputs = (e.target as any).querySelectorAll('input[name="gallery-images"]');
+    const imageInputs = (e.target as HTMLFormElement).querySelectorAll<HTMLInputElement>('input[name="gallery-images"]');
     const selectedImages: string[] = [];
-    imageInputs.forEach((input: any) => {
+    imageInputs.forEach((input: HTMLInputElement) => {
       if (input.files && input.files[0]) {
         const file = input.files[0];
         const reader = new FileReader();
@@ -136,7 +126,7 @@ const AdminGallery = () => {
     fetchGalleryImages();
   }, []);
 
-  const handleDelete = (id: string) => {
+  const handleDelete = (id: number | string) => {
     // Handle delete from table row
     fetch(`/api/gallery/${id}`, { method: "DELETE" })
       .then((response) => {
@@ -166,7 +156,7 @@ const AdminGallery = () => {
             >
               <Button className="bg-gradient-to-r from-[#2DD4BF] to-purple-500 text-[#05070A] hover:opacity-90 font-bold uppercase tracking-widest text-[11px] rounded-full px-8 py-6 h-auto gap-2 shadow-[0_0_20px_rgba(168,85,247,0.3)] border-none">
                 <Plus className="h-4 w-4" /> Upload Images
-              </button>
+              </Button>
             </motion.div>
           </DialogTrigger>
           <DialogContent className="bg-[#0A0F1A] border-white/10 text-slate-200 sm:max-w-[600px] max-h-[90vh] overflow-y-auto">

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { DESTINATIONS } from "@/data/destinations";
+import { useState, useEffect } from "react";
+import { DESTINATIONS, type Destination } from "@/data/destinations";
 import {
   Table,
   TableBody,
@@ -59,8 +59,6 @@ const AdminDestinations = () => {
   // Fetch destinations from API
   const [destinations, setDestinations] = useState<Destination[]>([]);
 
-  const filteredDestinations = []; // Will be filtered from API data
-
   useEffect(() => {
     fetchDestinations();
   }, []);
@@ -96,10 +94,10 @@ const AdminDestinations = () => {
     setIsSubmitting(true);
 
     const formData = new FormData();
-    formData.append("title", (e.target as any).querySelector('input[name="trailName"]')?.value || "");
-    formData.append("category", (e.target as any).querySelector('select[name="category"]')?.value || "Wildlife");
-    formData.append("size", (e.target as any).querySelector('select[name="size"]')?.value || "normal");
-    formData.append("fact", (e.target as any).querySelector('input[name="fact"]')?.value || "");
+    formData.append("title", (e.target as HTMLFormElement).querySelector<HTMLInputElement>('input[name="trailName"]')?.value || "");
+    formData.append("category", (e.target as HTMLFormElement).querySelector<HTMLSelectElement>('select[name="category"]')?.value || "Wildlife");
+    formData.append("size", (e.target as HTMLFormElement).querySelector<HTMLSelectElement>('select[name="size"]')?.value || "normal");
+    formData.append("fact", (e.target as HTMLFormElement).querySelector<HTMLInputElement>('input[name="fact"]')?.value || "");
 
     const response = await fetch("/api/destinations", {
       method: "POST",
@@ -140,7 +138,7 @@ const AdminDestinations = () => {
             >
               <Button className="bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#05070A] hover:opacity-90 font-bold uppercase tracking-widest text-[10px] rounded-full px-8 h-10 gap-2 shadow-[0_0_20px_rgba(245,158,11,0.2)] border-none transition-all duration-300">
                 <Plus className="h-4 w-4" /> Add Destination
-              </button>
+              </Button>
             </motion.div>
           </DialogTrigger>
           <DialogContent className="bg-[#0A0F1A] border-white/10 text-slate-200 sm:max-w-[600px] max-h-[90vh] overflow-y-auto">

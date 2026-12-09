@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import {
   Plus,
@@ -13,10 +14,12 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 // API base path
 const API_BASE = "/api";
@@ -120,7 +123,7 @@ const AdminPartnerships = () => {
             >
               <Button className="bg-gradient-to-r from-[#2DD4BF] to-[#0ea5e9] text-[#05070A] hover:opacity-90 font-bold uppercase tracking-widest text-[10px] rounded-full px-8 h-10 gap-2 shadow-[0_0_20px_rgba(45,212,191,0.2)] border-none transition-all duration-300">
                 <Plus className="h-4 w-4" /> Add Partner
-              </button>
+              </Button>
             </motion.div>
           </DialogTrigger>
           <DialogContent className="bg-[#0A0F1A] border-white/10 text-slate-200 sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
@@ -207,7 +210,7 @@ const AdminPartnerships = () => {
             animate={{ opacity: 1, y: 0 }}
             className="bg-[#0A0F1A] border border-white/5 p-8 rounded-2xl flex flex-col items-center text-center text-center group hover:border-[#2DD4BF]/20 transition-all shadow-xl"
           >
-            <div className={`h-20 w-20 rounded-full ${partner.logo ? 'bg-white/5' : 'bg-blue-500/10'} flex items-center justify-center text-2xl font-display font-black mb-4 group-hover:scale-110 transition-transform shadow-2xl relative overflow-hidden}>
+            <div className={`h-20 w-20 rounded-full ${partner.logo ? 'bg-white/5' : 'bg-blue-500/10'} flex items-center justify-center text-2xl font-display font-black mb-4 group-hover:scale-110 transition-transform shadow-2xl relative overflow-hidden`}>
               {partner.logo ? (
                 <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               ) : (
@@ -245,7 +248,7 @@ const AdminPartnerships = () => {
         <div className="text-center">
           <span className="block text-[11px] font-bold uppercase tracking-[0.2em] mb-1">New Partnership</span>
           <span className="text-[10px] text-slate-600 uppercase tracking-widest">Add Brand Logo</span>
-        </span>
+        </div>
       </motion.button>
     </div>
   );
