@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://phantomtrails.com/sitemap.xml
+Sitemap: https://phantomtrails.devbriankariuki.workers.dev/sitemap.xml
