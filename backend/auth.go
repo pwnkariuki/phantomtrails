@@ -1,9 +1,9 @@
 package main
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/rand"
-	"crypto/sha1"
 	"crypto/sha256"
 	"encoding/base32"
 	"encoding/base64"
@@ -33,11 +33,13 @@ type sessionRecord struct {
 	Revoked   bool
 }
 
+// In-memory session storage fallback for development without DB
 var (
 	sessions   = map[string]*sessionRecord{}
 	sessionsMu sync.Mutex
 )
 
+// Login attempt tracking remains in-memory (temporary by design)
 type loginAttempt struct {
 	Failures     int
 	LockedUntil  time.Time
@@ -110,7 +112,7 @@ func verifyTOTP(code string) bool {
 func hotp(key []byte, counter int64) string {
 	buf := make([]byte, 8)
 	binary.BigEndian.PutUint64(buf, uint64(counter))
-	mac := hmac.New(sha1.New, key)
+	mac := hmac.New(sha256.New, key)
 	mac.Write(buf)
 	sum := mac.Sum(nil)
 	offset := sum[len(sum)-1] & 0x0f
@@ -139,19 +141,35 @@ func newSessionID() string {
 
 func createSessionToken(username string) (string, error) {
 	sessionID := newSessionID()
-	record := &sessionRecord{
-		ID:        sessionID,
-		Username:  username,
-		CreatedAt: time.Now().UnixMilli(),
+	createdAt := time.Now().UnixMilli()
+	expires := time.Now().Add(7 * 24 * time.Hour).UnixMilli()
+
+	// Store session in PostgreSQL if using DB, otherwise in-memory fallback
+	if store.useDB {
+		ctx := context.Background()
+		_, err := store.pool.Exec(ctx, `
+			INSERT INTO sessions (id, username, created_at, revoked)
+			VALUES ($1, $2, $3, false)
+		`, sessionID, username, createdAt)
+		if err != nil {
+			return "", err
+		}
+	} else {
+		// In-memory fallback for development without DB
+		sessionsMu.Lock()
+		sessions[sessionID] = &sessionRecord{
+			ID:        sessionID,
+			Username:  username,
+			CreatedAt: createdAt,
+			Revoked:   false,
+		}
+		sessionsMu.Unlock()
 	}
-	sessionsMu.Lock()
-	sessions[sessionID] = record
-	sessionsMu.Unlock()
 
 	payload, err := json.Marshal(sessionPayload{
 		Username:  username,
 		SessionID: sessionID,
-		Expires:   time.Now().Add(7 * 24 * time.Hour).UnixMilli(),
+		Expires:   expires,
 	})
 	if err != nil {
 		return "", err
@@ -195,11 +213,27 @@ func verifySessionToken(token string) (string, bool) {
 		return "", false
 	}
 
-	sessionsMu.Lock()
-	defer sessionsMu.Unlock()
-	record, ok := sessions[payload.SessionID]
-	if !ok || record.Revoked || record.Username != payload.Username {
-		return "", false
+	// Verify session exists and is not revoked
+	if store.useDB {
+		ctx := context.Background()
+		var revoked bool
+		err := store.pool.QueryRow(ctx, `
+			SELECT revoked FROM sessions WHERE id = $1 AND username = $2
+		`, payload.SessionID, payload.Username).Scan(&revoked)
+		if err != nil {
+			return "", false
+		}
+		if revoked {
+			return "", false
+		}
+	} else {
+		// In-memory fallback
+		sessionsMu.Lock()
+		defer sessionsMu.Unlock()
+		record, ok := sessions[payload.SessionID]
+		if !ok || record.Revoked || record.Username != payload.Username {
+			return "", false
+		}
 	}
 	return payload.Username, true
 }
@@ -217,18 +251,33 @@ func revokeSession(token string) {
 	if err := json.Unmarshal(rawPayload, &payload); err != nil {
 		return
 	}
-	sessionsMu.Lock()
-	defer sessionsMu.Unlock()
-	if record, ok := sessions[payload.SessionID]; ok {
-		record.Revoked = true
+
+	if store.useDB {
+		ctx := context.Background()
+		_, _ = store.pool.Exec(ctx, `
+			UPDATE sessions SET revoked = true WHERE id = $1 AND username = $2
+		`, payload.SessionID, payload.Username)
+	} else {
+		sessionsMu.Lock()
+		defer sessionsMu.Unlock()
+		if record, ok := sessions[payload.SessionID]; ok {
+			record.Revoked = true
+		}
 	}
 }
 
 func revokeAllSessions() {
-	sessionsMu.Lock()
-	defer sessionsMu.Unlock()
-	for _, record := range sessions {
-		record.Revoked = true
+	if store.useDB {
+		ctx := context.Background()
+		_, _ = store.pool.Exec(ctx, `
+			UPDATE sessions SET revoked = true WHERE username = $1
+		`, adminUsername())
+	} else {
+		sessionsMu.Lock()
+		defer sessionsMu.Unlock()
+		for _, record := range sessions {
+			record.Revoked = true
+		}
 	}
 }
 

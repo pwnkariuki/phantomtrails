@@ -54,6 +54,21 @@ type Destination struct {
 	Details     []DestinationDetail `json:"details"`
 }
 
+type GalleryImage struct {
+	ID        int64  `json:"id"`
+	URL       string `json:"url"`
+	Title     string `json:"title"`
+	CreatedAt int64  `json:"created_at"`
+}
+
+type Partnership struct {
+	ID        int64  `json:"id"`
+	Name      string `json:"name"`
+	Logo      string `json:"logo"`
+	Website   string `json:"website"`
+	CreatedAt int64  `json:"created_at"`
+}
+
 type Store struct {
 	mu     sync.Mutex
 	pool   *pgxpool.Pool
@@ -62,11 +77,15 @@ type Store struct {
 	// JSON fallback state.
 	posts        []Post
 	destinations []Destination
+	gallery      []GalleryImage
+	partners     []Partnership
 }
 
 var store = &Store{
 	posts:        []Post{},
 	destinations: []Destination{},
+	gallery:      []GalleryImage{},
+	partners:     []Partnership{},
 }
 
 func databaseURL() string {
@@ -87,9 +106,11 @@ func (s *Store) persistLocked() {
 	data := struct {
 		Posts        []Post        `json:"posts"`
 		Destinations []Destination `json:"destinations"`
+		Gallery      []GalleryImage `json:"gallery"`
 	}{
 		Posts:        s.posts,
 		Destinations: s.destinations,
+		Gallery:      s.gallery,
 	}
 	raw, err := json.MarshalIndent(data, "", "  ")
 	if err != nil {
@@ -132,6 +153,28 @@ func createSchema(ctx context.Context, pool *pgxpool.Pool) error {
 			size TEXT NOT NULL DEFAULT '',
 			description TEXT NOT NULL DEFAULT '',
 			details JSONB NOT NULL DEFAULT '[]'::jsonb
+		)
+	`)
+	if err != nil {
+		return err
+	}
+	_, err = pool.Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS sessions (
+			id TEXT PRIMARY KEY,
+			username TEXT NOT NULL,
+			created_at BIGINT NOT NULL,
+			revoked BOOLEAN DEFAULT FALSE
+		)
+	`)
+	if err != nil {
+		return err
+	}
+	_, err = pool.Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS gallery (
+			id SERIAL PRIMARY KEY,
+			url TEXT NOT NULL,
+			title TEXT NOT NULL,
+			created_at BIGINT NOT NULL
 		)
 	`)
 	return err
@@ -242,6 +285,7 @@ func loadJSONData() {
 		var data struct {
 			Posts        []Post        `json:"posts"`
 			Destinations []Destination `json:"destinations"`
+			Gallery      []GalleryImage `json:"gallery"`
 		}
 		if err := json.Unmarshal(raw, &data); err == nil {
 			store.mu.Lock()
@@ -250,6 +294,9 @@ func loadJSONData() {
 			}
 			if len(data.Destinations) > 0 {
 				store.destinations = data.Destinations
+			}
+			if len(data.Gallery) > 0 {
+				store.gallery = data.Gallery
 			}
 			store.persistLocked()
 			store.mu.Unlock()
@@ -498,4 +545,222 @@ func (s *Store) DeleteDestination(id int64) (Destination, bool) {
 		return Destination{}, false
 	}
 	return destination, true
+}
+
+// Gallery methods
+
+func scanGalleryImage(row pgx.Row) (GalleryImage, error) {
+	var img GalleryImage
+	err := row.Scan(&img.ID, &img.URL, &img.Title, &img.CreatedAt)
+	return img, err
+}
+
+func (s *Store) ListGallery() []GalleryImage {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		result := make([]GalleryImage, len(s.gallery))
+		copy(result, s.gallery)
+		return result
+	}
+	ctx := context.Background()
+	rows, err := s.pool.Query(ctx, "SELECT id, url, title, created_at FROM gallery ORDER BY id DESC")
+	if err != nil {
+		log.Printf("list gallery error: %v", err)
+		return []GalleryImage{}
+	}
+	defer rows.Close()
+	var result []GalleryImage
+	for rows.Next() {
+		img, err := scanGalleryImage(rows)
+		if err == nil {
+			result = append(result, img)
+		}
+	}
+	if result == nil {
+		result = []GalleryImage{}
+	}
+	return result
+}
+
+func (s *Store) CreateGalleryImage(img GalleryImage) GalleryImage {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.gallery = append(s.gallery, img)
+		s.persistLocked()
+		return img
+	}
+	ctx := context.Background()
+	err := s.pool.QueryRow(ctx, `
+		INSERT INTO gallery (url, title, created_at)
+		VALUES ($1, $2, $3)
+		RETURNING id
+	`, img.URL, img.Title, img.CreatedAt).Scan(&img.ID)
+	if err != nil {
+		log.Printf("create gallery error: %v", err)
+	}
+	return img
+}
+
+func (s *Store) GetGalleryImage(id int64) (GalleryImage, bool) {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		for _, img := range s.gallery {
+			if img.ID == id {
+				return img, true
+			}
+		}
+		return GalleryImage{}, false
+	}
+	row := s.pool.QueryRow(context.Background(), "SELECT id, url, title, created_at FROM gallery WHERE id=$1", id)
+	img, err := scanGalleryImage(row)
+	if err != nil {
+		return GalleryImage{}, false
+	}
+	return img, true
+}
+
+func (s *Store) DeleteGalleryImage(id int64) (GalleryImage, bool) {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		for index, img := range s.gallery {
+			if img.ID == id {
+				s.gallery = append(s.gallery[:index], s.gallery[index+1:]...)
+				s.persistLocked()
+				return img, true
+			}
+		}
+		return GalleryImage{}, false
+	}
+	img, ok := s.GetGalleryImage(id)
+	if !ok {
+		return GalleryImage{}, false
+	}
+	_, err := s.pool.Exec(context.Background(), "DELETE FROM gallery WHERE id=$1", id)
+	if err != nil {
+		return GalleryImage{}, false
+	}
+	return img, true
+}
+
+func scanPartnership(row pgx.Row) (Partnership, error) {
+	var p Partnership
+	err := row.Scan(&p.ID, &p.Name, &p.Logo, &p.Website, &p.CreatedAt)
+	return p, err
+}
+
+func (s *Store) ListPartners() []Partnership {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		result := make([]Partnership, len(s.partners))
+		copy(result, s.partners)
+		return result
+	}
+	ctx := context.Background()
+	rows, err := s.pool.Query(ctx, "SELECT id, name, logo, website, created_at FROM partnerships ORDER BY id")
+	if err != nil {
+		log.Printf("list partners error: %v", err)
+		return []Partnership{}
+	}
+	defer rows.Close()
+	var result []Partnership
+	for rows.Next() {
+		p, err := scanPartnership(rows)
+		if err == nil {
+			result = append(result, p)
+		}
+	}
+	if result == nil {
+		result = []Partnership{}
+	}
+	return result
+}
+
+func (s *Store) CreatePartnership(p Partnership) Partnership {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.partners = append(s.partners, p)
+		s.persistLocked()
+		return p
+	}
+	ctx := context.Background()
+	err := s.pool.QueryRow(ctx, `
+		INSERT INTO partnerships (name, logo, website, created_at)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id
+	`, p.Name, p.Logo, p.Website, p.CreatedAt).Scan(&p.ID)
+	if err != nil {
+		log.Printf("create partner error: %v", err)
+	}
+	return p
+}
+
+func (s *Store) GetPartnership(id int64) (Partnership, bool) {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		for _, p := range s.partners {
+			if p.ID == id {
+				return p, true
+			}
+		}
+		return Partnership{}, false
+	}
+	row := s.pool.QueryRow(context.Background(), "SELECT id, name, logo, website, created_at FROM partnerships WHERE id=$1", id)
+	p, err := scanPartnership(row)
+	if err != nil {
+		return Partnership{}, false
+	}
+	return p, true
+}
+
+func (s *Store) UpdatePartnership(id int64, updated Partnership) (Partnership, bool) {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		for index, p := range s.partners {
+			if p.ID == id {
+				s.partners[index] = updated
+				s.persistLocked()
+				return updated, true
+			}
+		}
+		return Partnership{}, false
+	}
+	result, err := s.pool.Exec(context.Background(), `
+		UPDATE partnerships SET name=$2, logo=$3, website=$4 WHERE id=$1
+	`, id, updated.Name, updated.Logo, updated.Website)
+	if err != nil || result.RowsAffected() == 0 {
+		return Partnership{}, false
+	}
+	return updated, true
+}
+
+func (s *Store) DeletePartnership(id int64) (Partnership, bool) {
+	if !s.useDB {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		for index, p := range s.partners {
+			if p.ID == id {
+				s.partners = append(s.partners[:index], s.partners[index+1:]...)
+				s.persistLocked()
+				return p, true
+			}
+		}
+		return Partnership{}, false
+	}
+	_, err := s.pool.Exec(context.Background(), "DELETE FROM partnerships WHERE id=$1", id)
+	if err != nil {
+		return Partnership{}, false
+	}
+	p, ok := s.GetPartnership(id)
+	if !ok {
+		return Partnership{}, false
+	}
+	return p, true
 }

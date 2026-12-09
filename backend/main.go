@@ -18,6 +18,10 @@ func main() {
 	mux.HandleFunc("/api/posts/{id}", handlePostByID)
 	mux.HandleFunc("/api/destinations", handleDestinations)
 	mux.HandleFunc("/api/destinations/{id}", handleDestinationByID)
+	mux.HandleFunc("/api/gallery", handleGallery)
+	mux.HandleFunc("/api/gallery/{id}", handleGalleryByID)
+	mux.HandleFunc("/api/partners", handlePartners)
+	mux.HandleFunc("/api/partners/{id}", handlePartnerByID)
 
 	port := os.Getenv("PORT")
 	if port == "" {

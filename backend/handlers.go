@@ -269,6 +269,28 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 		}
 		tag := stringField(body, "tag", "")
 		author := stringField(body, "author", "Brian")
+
+		// Validate and parse sections
+		sections := []PostSection{}
+		if sectionsRaw, ok := body["sections"].([]any); ok {
+			for _, raw := range sectionsRaw {
+				if sectionMap, ok := raw.(map[string]any); ok {
+					typeVal := stringField(sectionMap, "type", "text")
+					if typeVal != "text" && typeVal != "image" && typeVal != "quote" {
+						writeJSON(w, http.StatusBadRequest, apiError{Error: "Invalid section type"})
+						return
+					}
+					sections = append(sections, PostSection{
+						ID:      stringField(sectionMap, "id", ""),
+						Type:    typeVal,
+						Content: stringField(sectionMap, "content", ""),
+						Image:   stringField(sectionMap, "image", ""),
+						Caption: stringField(sectionMap, "caption", ""),
+					})
+				}
+			}
+		}
+
 		post := Post{
 			ID:       fmt.Sprintf("post-%d", time.Now().UnixMilli()),
 			Slug:     fmt.Sprintf("%s-%d", slugify(title), time.Now().UnixMilli()),
@@ -279,20 +301,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 			Tag:      tag,
 			Image:    coverImage,
 			Author:   author,
-			Sections: []PostSection{},
-		}
-		if sections, ok := body["sections"].([]any); ok {
-			for _, raw := range sections {
-				if section, ok := raw.(map[string]any); ok {
-					post.Sections = append(post.Sections, PostSection{
-						ID:      stringField(section, "id", ""),
-						Type:    stringField(section, "type", "text"),
-						Content: stringField(section, "content", ""),
-						Image:   stringField(section, "image", ""),
-						Caption: stringField(section, "caption", ""),
-					})
-				}
-			}
+			Sections: sections,
 		}
 		if post.Excerpt == "" {
 			for _, section := range post.Sections {
@@ -410,11 +419,17 @@ func handleDestinations(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, apiError{Error: "Title is required"})
 			return
 		}
+		// Validate category
+		category := stringField(body, "category", "Wildlife")
+		if category != "Wildlife" && category != "Hiking" && category != "Beaches" && category != "Road Trips" && category != "Culture" {
+			writeJSON(w, http.StatusBadRequest, apiError{Error: "Invalid category"})
+			return
+		}
 		destination := Destination{
 			ID:          time.Now().UnixMilli(),
 			Slug:        fmt.Sprintf("%s-%d", slugify(title), time.Now().UnixMilli()),
 			Title:       title,
-			Category:    stringField(body, "category", "Wildlife"),
+			Category:    category,
 			Image:       stringField(body, "image", ""),
 			Fact:        stringField(body, "fact", ""),
 			Size:        "small",
@@ -485,6 +500,9 @@ func handleDestinationByID(w http.ResponseWriter, r *http.Request) {
 		}
 		if value, ok := body["size"].(string); ok {
 			updated.Size = value
+		} else {
+			writeJSON(w, http.StatusBadRequest, apiError{Error: "Size is required"})
+			return
 		}
 		if value, ok := body["description"].(string); ok {
 			updated.Description = value
@@ -514,6 +532,163 @@ func handleDestinationByID(w http.ResponseWriter, r *http.Request) {
 		}
 		auditLog("destination_deleted", adminUsername(), r, fmt.Sprintf("%d", id))
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "destination": removed})
+	default:
+		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
+	}
+}
+
+func handleGallery(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		writeJSON(w, http.StatusOK, store.ListGallery())
+	case http.MethodPost:
+		if !requireAdmin(w, r) {
+			return
+		}
+		body, err := readJSON(r)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, apiError{Error: "Invalid request"})
+			return
+		}
+		url := stringField(body, "url", "")
+		title := stringField(body, "title", "")
+		if url == "" || title == "" {
+			writeJSON(w, http.StatusBadRequest, apiError{Error: "URL and title are required"})
+			return
+		}
+		image := GalleryImage{
+			URL:       url,
+			Title:     title,
+			CreatedAt: time.Now().UnixMilli(),
+		}
+		created := store.CreateGalleryImage(image)
+		auditLog("gallery_created", adminUsername(), r, fmt.Sprintf("%d", created.ID))
+		writeJSON(w, http.StatusCreated, created)
+	default:
+		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
+	}
+}
+
+func handleGalleryByID(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, apiError{Error: "Invalid gallery id"})
+		return
+	}
+	switch r.Method {
+	case http.MethodGet:
+		image, ok := store.GetGalleryImage(id)
+		if !ok {
+			writeJSON(w, http.StatusNotFound, apiError{Error: "Gallery image not found"})
+			return
+		}
+		writeJSON(w, http.StatusOK, image)
+	case http.MethodDelete:
+		if !requireAdmin(w, r) {
+			return
+		}
+		removed, ok := store.DeleteGalleryImage(id)
+		if !ok {
+			writeJSON(w, http.StatusNotFound, apiError{Error: "Gallery image not found"})
+			return
+		}
+		auditLog("gallery_deleted", adminUsername(), r, fmt.Sprintf("%d", id))
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "image": removed})
+	default:
+		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
+	}
+}
+
+func handlePartners(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		writeJSON(w, http.StatusOK, store.ListPartners())
+	case http.MethodPost:
+		if !requireAdmin(w, r) {
+			return
+		}
+		body, err := readJSON(r)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, apiError{Error: "Invalid request"})
+			return
+		}
+		name := stringField(body, "name", "")
+		logo := stringField(body, "logo", "")
+		website := stringField(body, "website", "")
+		if name == "" {
+			writeJSON(w, http.StatusBadRequest, apiError{Error: "Partner name is required"})
+			return
+		}
+		partner := Partnership{
+			ID:        time.Now().UnixMilli(),
+			Name:      name,
+			Logo:      logo,
+			Website:   website,
+			CreatedAt: time.Now().UnixMilli(),
+		}
+		created := store.CreatePartnership(partner)
+		auditLog("partner_created", adminUsername(), r, fmt.Sprintf("%d", created.ID))
+		writeJSON(w, http.StatusCreated, created)
+	default:
+		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
+	}
+}
+
+func handlePartnerByID(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, apiError{Error: "Invalid partner id"})
+		return
+	}
+	switch r.Method {
+	case http.MethodGet:
+		partner, ok := store.GetPartnership(id)
+		if !ok {
+			writeJSON(w, http.StatusNotFound, apiError{Error: "Partner not found"})
+			return
+		}
+		writeJSON(w, http.StatusOK, partner)
+	case http.MethodPut:
+		if !requireAdmin(w, r) {
+			return
+		}
+		partner, ok := store.GetPartnership(id)
+		if !ok {
+			writeJSON(w, http.StatusNotFound, apiError{Error: "Partner not found"})
+			return
+		}
+		body, err := readJSON(r)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, apiError{Error: "Invalid request"})
+			return
+		}
+		if value, ok := body["name"].(string); ok {
+			partner.Name = value
+		}
+		if value, ok := body["logo"].(string); ok {
+			partner.Logo = value
+		}
+		if value, ok := body["website"].(string); ok {
+			partner.Website = value
+		}
+		updated, ok := store.UpdatePartnership(id, partner)
+		if !ok {
+			writeJSON(w, http.StatusNotFound, apiError{Error: "Partner not found"})
+			return
+		}
+		auditLog("partner_updated", adminUsername(), r, fmt.Sprintf("%d", id))
+		writeJSON(w, http.StatusOK, updated)
+	case http.MethodDelete:
+		if !requireAdmin(w, r) {
+			return
+		}
+		removed, ok := store.DeletePartnership(id)
+		if !ok {
+			writeJSON(w, http.StatusNotFound, apiError{Error: "Partner not found"})
+			return
+		}
+		auditLog("partner_deleted", adminUsername(), r, fmt.Sprintf("%d", id))
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "partner": removed})
 	default:
 		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "Method not allowed"})
 	}
